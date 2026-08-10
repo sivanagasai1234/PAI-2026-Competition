@@ -230,13 +230,13 @@ class BulkUserActionView(View):
                         create_audit_log(request, 'USER_ACTIVATE', f"Activated user: {user.email}", target_user=user)
                     messages.success(request, f"Activated {count} users successfully.")
                 elif action == 'deactivate':
-                    users = users.exclude(userid=request.user.userid)
+                    users = users.exclude(userid=request.user.userid).exclude(is_staff=True).exclude(is_superuser=True)
                     users.update(statuscode=0)
                     for user in users:
                         create_audit_log(request, 'USER_DEACTIVATE', f"Deactivated user: {user.email}", target_user=user)
                     messages.success(request, f"Deactivated {users.count()} users.")
                 elif action == 'delete':
-                    users = users.exclude(userid=request.user.userid)
+                    users = users.exclude(userid=request.user.userid).exclude(is_staff=True).exclude(is_superuser=True)
                     users.update(is_deleted=True, statuscode=0)
                     for user in users:
                         create_audit_log(request, 'USER_DELETE', f"Soft-deleted user: {user.email}", target_user=user)
@@ -292,6 +292,9 @@ class UserDeactivateView(View):
         if user.userid == request.user.userid:
             messages.error(request, "You cannot deactivate your own account.")
             return redirect('master:user_detail', pk=pk)
+        if user.is_staff or user.is_superuser:
+            messages.error(request, "You cannot deactivate an administrator account.")
+            return redirect('master:user_detail', pk=pk)
         user.statuscode = 0
         user.save()
         create_audit_log(request, 'USER_DEACTIVATE', f"Deactivated account: {user.email}", target_user=user)
@@ -305,6 +308,9 @@ class UserDeleteView(View):
         user = get_object_or_404(User, pk=pk)
         if user.userid == request.user.userid:
             messages.error(request, "You cannot delete your own account.")
+            return redirect('master:user_detail', pk=pk)
+        if user.is_staff or user.is_superuser:
+            messages.error(request, "You cannot delete an administrator account.")
             return redirect('master:user_detail', pk=pk)
         
         reason = request.POST.get('reason', 'Administrative decision')
@@ -367,11 +373,11 @@ class DownloadCenterView(View):
             response['Content-Disposition'] = f'attachment; filename=participants_{status}_{timezone.now().date()}.csv'
             
             writer = csv.writer(response)
-            writer.writerow(['PID', 'Full Name', 'Email', 'Phone', 'State', 'City', 'Status', 'Paid Amount', 'Created At'])
+            writer.writerow(['PID', 'Full Name', 'Email', 'Phone', 'Address', 'State', 'City', 'Status', 'Paid Amount', 'Created At'])
             for u in users:
                 paid_amount = u.payments.filter(status='SUCCESS').first().paid_amount if u.payments.filter(status='SUCCESS').exists() else 0.00
                 status_display = "Active" if u.statuscode == 1 else "Inactive"
-                writer.writerow([u.pid, u.full_name, u.email, u.phone, u.state, u.city, status_display, paid_amount, u.created_at])
+                writer.writerow([u.pid, u.full_name, u.email, u.phone, u.address, u.state, u.city, status_display, paid_amount, u.created_at])
                 
             create_audit_log(request, 'EXPORT', f"Exported participants CSV file for status: {status}")
             return response

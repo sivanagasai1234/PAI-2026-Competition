@@ -2,6 +2,9 @@
 {% block title %}Page Not Found (404) - {{ BRAND_NAME }}{% endblock %}
 
 {% block content %}
+<script>
+    sessionStorage.clear();
+</script>
 <div class="container py-5 text-center">
     <div class="row justify-content-center py-5">
         <div class="col-md-6 col-lg-5">
@@ -15,7 +18,7 @@
                     The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
                 </p>
                 <div class="d-grid">
-                    <a href="{% url 'home:landing' %}" class="btn btn-dark py-3 rounded-pill fw-bold">
+                    <a href="{% url 'home:landing' %}" class="btn btn-dark py-3 rounded-pill fw-bold" onclick="sessionStorage.clear();">
                         <i class="bi bi-house-door-fill me-2"></i>Return to Homepage
                     </a>
                 </div>

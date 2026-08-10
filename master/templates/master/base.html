@@ -110,10 +110,10 @@
                 <i class="bi bi-credit-card-fill"></i> Payments
             </a>
             <a href="{% url 'master:payment_rates' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:payment_rates' or request.resolver_match.view_name == 'master:payment_rate_edit' %}active{% endif %}">
-                <i class="bi bi-sliders"></i> Payment Rates
+                <i class="bi bi-sliders"></i> Utility Configuration
             </a>
             <a href="{% url 'master:payment_rate_history' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:payment_rate_history' %}active{% endif %}">
-                <i class="bi bi-journal-text"></i> Rate History
+                <i class="bi bi-journal-text"></i> Utility History
             </a>
             <a href="{% url 'master:logs' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:logs' %}active{% endif %}">
                 <i class="bi bi-activity"></i> User Logs
@@ -181,10 +181,12 @@
             const urlParams = new URLSearchParams(window.location.search);
             let token = urlParams.get('tab_session_token');
             const sessionExpired = urlParams.get('session_expired');
+            const is404 = {% if is_404 %}true{% else %}false{% endif %};
 
-            if (sessionExpired) {
+            if (sessionExpired || is404) {
                 sessionStorage.removeItem('tab_session_token');
                 urlParams.delete('session_expired');
+                urlParams.delete('tab_session_token');
                 const cleanSearch = urlParams.toString();
                 const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
                 window.history.replaceState(null, '', newUrl);
@@ -229,11 +231,21 @@
                             try {
                                 const url = new URL(href, window.location.href);
                                 if (url.hostname === window.location.hostname) {
+                                    if (a.target === '_blank') {
+                                        url.searchParams.set('tab_session_token', token);
+                                        a.setAttribute('href', url.pathname + url.search + url.hash);
+                                        return;
+                                    }
                                     e.preventDefault();
                                     url.searchParams.set('tab_session_token', token);
                                     window.location.href = url.pathname + url.search + url.hash;
                                 }
                             } catch (err) {
+                                if (a.target === '_blank') {
+                                    const separator = href.includes('?') ? '&' : '?';
+                                    a.setAttribute('href', href + separator + 'tab_session_token=' + token);
+                                    return;
+                                }
                                 e.preventDefault();
                                 const separator = href.includes('?') ? '&' : '?';
                                 window.location.href = href + separator + 'tab_session_token=' + token;
@@ -309,6 +321,25 @@
             if (sidebar) {
                 sidebar.classList.toggle('show');
             }
+        }
+
+        // Switcher dropdown search handler
+        function handleDropdownSearch(inputEl) {
+            const q = inputEl.value.toLowerCase().trim();
+            const menu = inputEl.closest('.dropdown-menu');
+            if (!menu) return;
+            const items = menu.querySelectorAll('.dropdown-user-item');
+            items.forEach(item => {
+                const li = item.closest('li');
+                if (!li) return;
+                const name = (item.getAttribute('data-name') || '').toLowerCase();
+                const pid = (item.getAttribute('data-pid') || '').toLowerCase();
+                if (name.includes(q) || pid.includes(q)) {
+                    li.style.setProperty('display', '', 'important');
+                } else {
+                    li.style.setProperty('display', 'none', 'important');
+                }
+            });
         }
     </script>
     {% block extra_js %}{% endblock %}

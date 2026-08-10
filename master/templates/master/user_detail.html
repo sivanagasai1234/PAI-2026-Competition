@@ -17,23 +17,15 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end p-2 shadow-lg border" aria-labelledby="userSwitchDropdown" style="min-width: 260px; max-height: 350px; overflow-y: auto; border-radius: 12px;">
                 <li class="px-1 py-1">
-                    <input type="text" class="form-control form-control-sm rounded-pill px-3" placeholder="Search user..." onkeyup="
-                        const q = this.value.toLowerCase();
-                        const items = this.closest('.dropdown-menu').querySelectorAll('.dropdown-user-item');
-                        items.forEach(item => {
-                            const txt = item.textContent.toLowerCase();
-                            if (txt.includes(q)) {
-                                item.closest('li').style.display = '';
-                            } else {
-                                item.closest('li').style.display = 'none';
-                            }
-                        });
-                    }">
+                    <input type="text" class="form-control form-control-sm rounded-pill px-3" placeholder="Search user..." oninput="handleDropdownSearch(this)">
                 </li>
                 <li><hr class="dropdown-divider my-1.5"></li>
                 {% for u in all_users %}
                 <li>
-                    <a class="dropdown-item dropdown-user-item small rounded-pill py-1.5 px-3 {% if u.userid == target_user.userid %}active bg-dark text-white{% endif %}" href="{% url 'master:user_detail' u.userid %}">
+                    <a class="dropdown-item dropdown-user-item small rounded-pill py-1.5 px-3 {% if u.userid == target_user.userid %}active bg-dark text-white{% endif %}"
+                        data-name="{{ u.full_name }}"
+                        data-pid="{{ u.pid }}"
+                        href="{% url 'master:user_detail' u.userid %}">
                         {{ u.full_name }} ({{ u.pid }})
                     </a>
                 </li>
@@ -59,23 +51,10 @@
             <div class="mt-3 mt-md-0 d-flex gap-2">
                 {% if target_user.is_deleted %}
                 <span class="badge bg-danger rounded-pill px-4 py-2 fs-6">Soft Deleted</span>
+                {% elif target_user.is_staff or target_user.is_superuser %}
+                <span class="badge bg-dark rounded-pill px-4 py-2 fs-6">Administrator</span>
                 {% else %}
-                {% if target_user.statuscode == 1 %}
-                <a href="{% url 'master:user_deactivate' target_user.userid %}"
-                    class="btn btn-warning rounded-pill px-4 btn-sm fw-medium">
-                    <i class="bi bi-slash-circle me-1"></i> Deactivate
-                </a>
-                {% else %}
-                <a href="{% url 'master:user_activate' target_user.userid %}"
-                    class="btn btn-success rounded-pill px-4 btn-sm fw-medium">
-                    <i class="bi bi-check-circle-fill me-1"></i> Activate
-                </a>
-                {% endif %}
-
-                <button type="button" class="btn btn-danger rounded-pill px-4 btn-sm fw-medium" data-bs-toggle="modal"
-                    data-bs-target="#deleteModal">
-                    <i class="bi bi-trash-fill me-1"></i> Delete User
-                </button>
+                <span class="badge bg-secondary rounded-pill px-4 py-2 fs-6">Candidate</span>
                 {% endif %}
             </div>
         </div>
