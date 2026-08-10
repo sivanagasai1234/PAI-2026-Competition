@@ -93,14 +93,14 @@ class RegisterView(View):
             
         email = request.POST.get('email', '').strip().lower()
         if email:
-            existing_user = User.objects.filter(email=email).first()
+            existing_user = User.objects.filter(email__iexact=email).first()
             if existing_user:
                 if existing_user.statuscode == 1:
                     messages.error(request, "Account already exists. Please login.")
                     return redirect('home:login')
                 else:
                     # User exists but is unpaid/inactive. Check if OTP is verified
-                    verification = EmailVerification.objects.filter(email=email, verified_at__isnull=False).exists()
+                    verification = EmailVerification.objects.filter(email__iexact=email, verified_at__isnull=False).exists()
                     from home.utils import is_testing_mode
                     if is_testing_mode():
                         request.session['registration_user_id'] = str(existing_user.userid)
@@ -247,13 +247,13 @@ class LoginView(View):
             
         form = LoginForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data['email'].strip().lower()
+            email = form.cleaned_data['email'].strip()
             password = form.cleaned_data['password']
             
             try:
-                user = User.objects.get(email=email)
+                user = User.objects.get(email__iexact=email)
                 if user.is_staff or user.is_superuser:
-                    messages.error(request, "Invalid email or password.")
+                    messages.error(request, "Admin and staff users cannot login here.")
                     return render(request, 'home/login.html', {'form': form})
                 if user.check_password(password):
                     # Check payment/verification access matrices
@@ -283,9 +283,9 @@ class LoginView(View):
                     target_redirect = next_url if next_url else 'home:dashboard'
                     return custom_redirect(target_redirect, user.userid)
                 else:
-                    messages.error(request, "Invalid email or password.")
+                    messages.error(request, "please enter correct password")
             except User.DoesNotExist:
-                messages.error(request, "Invalid email or password.")
+                messages.error(request, "user is not there please register")
                 
         return render(request, 'home/login.html', {'form': form})
 
@@ -591,7 +591,7 @@ class UploadImagesView(View):
                 
                 log_msg = "Uploaded two audition photographs." if img_two else "Uploaded one audition photograph."
                 create_audit_log(request, 'IMAGE_UPLOAD', log_msg)
-                messages.success(request, "Audition photographs uploaded  successfully!")
+                messages.success(request, "you successfully submit images in contest")
                 return redirect('home:images')
             except Exception as e:
                 messages.error(request, f"Error processing file uploads: {str(e)}")
@@ -661,12 +661,12 @@ class ForgotPasswordView(View):
         return render(request, 'home/forgot_password.html')
 
     def post(self, request):
-        email = request.POST.get('email', '').strip().lower()
+        email = request.POST.get('email', '').strip()
         if not email:
             messages.error(request, "Please enter your email address.")
             return render(request, 'home/forgot_password.html')
             
-        user = User.objects.filter(email=email).first()
+        user = User.objects.filter(email__iexact=email).first()
         if not user:
             messages.error(request, "user not there please register")
             return render(request, 'home/forgot_password.html')

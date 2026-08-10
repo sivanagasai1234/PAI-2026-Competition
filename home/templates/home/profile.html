@@ -123,8 +123,8 @@
                             <div class="card border shadow-sm overflow-hidden" style="border-radius: 16px;">
                                 <div class="position-relative bg-dark d-flex align-items-center justify-content-center"
                                     style="height: 280px; cursor: pointer;"
-                                    onclick="openProfileImagePreview('/media/{{ img.image_path }}')">
-                                    <img src="/media/{{ img.image_path }}" class="profile-gallery-img img-fluid"
+                                    onclick="openProfileImagePreview('{{ img.image_url }}')">
+                                    <img src="{{ img.image_url }}" class="profile-gallery-img img-fluid"
                                         style="max-height: 100%; max-width: 100%; object-fit: contain;"
                                         alt="Contest Image">
                                     <div class="position-absolute top-0 end-0 m-3 bg-dark bg-opacity-75 text-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow"

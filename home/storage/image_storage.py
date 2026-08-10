@@ -33,16 +33,6 @@ class ImageStorageService:
         
         base_name = f"{userid}_{username}_{mobilenumber}_Img{image_index}_{desc}"
         filename = f"{base_name}{ext}"
-        
-        # Verify uniqueness in destination directory (directly inside media root)
-        dest_dir = settings.MEDIA_ROOT
-        dest_path = os.path.join(dest_dir, filename)
-        
-        # If file exists, append a unique suffix
-        if os.path.exists(dest_path):
-            suffix = uuid.uuid4().hex[:6]
-            filename = f"{base_name}_{suffix}{ext}"
-            
         return filename
 
     @classmethod
@@ -74,6 +64,13 @@ class ImageStorageService:
         
         filename = cls.generate_safe_filename(user, description_text, image_index, ext)
         relative_path = filename
+        
+        # Verify uniqueness dynamically in default storage
+        if default_storage.exists(relative_path):
+            suffix = uuid.uuid4().hex[:6]
+            base_filename, ext_part = os.path.splitext(filename)
+            filename = f"{base_filename}_{suffix}{ext_part}"
+            relative_path = filename
         
         # Save original using default storage
         default_storage.save(relative_path, content_file)

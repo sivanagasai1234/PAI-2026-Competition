@@ -207,6 +207,11 @@ class UploadedImage(models.Model):
     def __str__(self):
         return f"Image {self.img_id} - User {self.user.email}"
 
+    @property
+    def image_url(self):
+        from home.storage.image_storage import ImageStorageService
+        return ImageStorageService.get_image_url(self.image_path)
+
 
 class EmailVerification(models.Model):
     verification_id = models.BigAutoField(primary_key=True)

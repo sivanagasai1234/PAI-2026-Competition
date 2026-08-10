@@ -191,5 +191,67 @@
             }
         });
     }
+
+    // Phone / Pincode restrictions and form submit validation
+    const phoneInput = document.getElementById('{{ form.phone.id_for_label }}');
+    if (phoneInput) {
+        phoneInput.setAttribute('maxlength', '10');
+        phoneInput.placeholder = "10 Digit Mobile Number";
+        phoneInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').substring(0, 10);
+        });
+    }
+
+    const pincodeInput = document.getElementById('{{ form.pincode.id_for_label }}');
+    if (pincodeInput) {
+        pincodeInput.setAttribute('maxlength', '6');
+        pincodeInput.placeholder = "6 Digit Pincode";
+        pincodeInput.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').substring(0, 6);
+        });
+    }
+
+    const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Validate phone
+            if (phoneInput && phoneInput.value.length !== 10) {
+                e.preventDefault();
+                alert('Mobile number must be exactly 10 digits.');
+                phoneInput.focus();
+                return;
+            }
+            // Validate pincode
+            if (pincodeInput && pincodeInput.value.length !== 6) {
+                e.preventDefault();
+                alert('Pincode must be exactly 6 digits.');
+                pincodeInput.focus();
+                return;
+            }
+            // Validate email
+            if (emailInput) {
+                const emailVal = emailInput.value.trim();
+                if (!emailVal.includes('@') || !emailVal.includes('.')) {
+                    e.preventDefault();
+                    alert('Please enter a valid email address (must contain @ and a domain extension like .com).');
+                    emailInput.focus();
+                    return;
+                }
+            }
+
+            // Uppercase all text inputs except email before sending to backend
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                if (input.type !== 'password' && input.type !== 'hidden' && input.name !== 'csrfmiddlewaretoken') {
+                    if (input.id === '{{ form.email.id_for_label }}') {
+                        input.value = input.value.toLowerCase();
+                    } else {
+                        input.value = input.value.toUpperCase();
+                    }
+                }
+            });
+        });
+    }
 </script>
 {% endblock %}

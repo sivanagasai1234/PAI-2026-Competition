@@ -302,7 +302,7 @@
                     <div class="mt-5 pt-3 border-top d-flex flex-column flex-sm-row justify-content-end gap-3">
                         <a href="{% url 'home:dashboard' %}"
                             class="btn btn-premium-outline px-4 py-2.5 rounded-pill">Cancel</a>
-                        <button type="submit" class="btn btn-premium px-5 py-2.5 rounded-pill" disabled="disabled">
+                        <button type="submit" class="btn btn-premium px-5 py-2.5 rounded-pill">
                             <i class="bi bi-cloud-upload-fill me-1"></i> Submit Portfolio
                         </button>
                     </div>
@@ -370,6 +370,64 @@
 
 {% block extra_js %}
 <script>
+    function showToast(message, type = 'danger') {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.style.position = 'fixed';
+            container.style.bottom = '24px';
+            container.style.right = '24px';
+            container.style.zIndex = '9999';
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.gap = '12px';
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast-message alert alert-${type} shadow-lg border-0`;
+        toast.style.margin = '0';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '12px';
+        toast.style.minWidth = '280px';
+        toast.style.display = 'flex';
+        toast.style.alignItems = 'center';
+        toast.style.justifyContent = 'space-between';
+        toast.style.background = type === 'danger' ? '#fee2e2' : '#dcfce7';
+        toast.style.color = type === 'danger' ? '#991b1b' : '#166534';
+        toast.style.borderLeft = type === 'danger' ? '4px solid #ef4444' : '4px solid #22c55e';
+        toast.style.fontWeight = '600';
+        toast.style.fontSize = '0.9rem';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(20px)';
+        toast.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+
+        const icon = type === 'danger' ? '<i class="bi bi-x-circle-fill me-2 fs-5"></i>' : '<i class="bi bi-check-circle-fill me-2 fs-5"></i>';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                ${icon}
+                <span>${message}</span>
+            </div>
+            <button type="button" class="btn-close ms-3" style="font-size: 0.75rem;" onclick="this.parentElement.remove()"></button>
+        `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+        }, 10);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3500);
+    }
+
     const minFileSize = parseFloat("{{ min_file_size }}");
     const maxFileSize = parseFloat("{{ max_file_size }}");
 
@@ -510,28 +568,7 @@
 
     // Dynamic submit button validation
     function validateFormState() {
-        const fileOne = inputOne.files && inputOne.files[0];
-        const fileTwo = inputTwo.files && inputTwo.files[0];
-
-        const descOneVal = descOneInput ? descOneInput.value.trim() : "";
-        const descTwoVal = descTwoInput ? descTwoInput.value.trim() : "";
-
-        const msgOneEl = document.getElementById('validation_msg_one');
-        const msgTwoEl = document.getElementById('validation_msg_two');
-
-        const msgOne = msgOneEl ? msgOneEl.innerHTML : "";
-        const msgTwo = msgTwoEl ? msgTwoEl.innerHTML : "";
-
-        const submitBtn = document.querySelector('button[type="submit"]');
-
-        const oneValid = fileOne && msgOne.includes('meets the required') && descOneVal !== "";
-        const twoValid = fileTwo ? (msgTwo.includes('meets the required') && descTwoVal !== "") : true;
-
-        if (oneValid && twoValid) {
-            submitBtn.removeAttribute('disabled');
-        } else {
-            submitBtn.setAttribute('disabled', 'disabled');
-        }
+        // Form validations are run on form submit
     }
 
     // Setup Description Limit Remainder character counters
@@ -729,13 +766,51 @@
     let formShouldSubmit = false;
 
     uploadForm.addEventListener('submit', function (e) {
+        const fileOne = inputOne.files && inputOne.files[0];
+        const descOneVal = descOneInput ? descOneInput.value.trim() : "";
+
+        if (!fileOne) {
+            e.preventDefault();
+            showToast("upload image");
+            return;
+        }
+
+        if (descOneVal === "") {
+            e.preventDefault();
+            showToast("please enter description");
+            if (descOneInput) descOneInput.focus();
+            return;
+        }
+
+        const errorOneEl = document.getElementById('error_one');
+        const hasErrorOne = errorOneEl && errorOneEl.style.display !== 'none' && errorOneEl.textContent.trim() !== "";
+        if (hasErrorOne) {
+            e.preventDefault();
+            showToast("Please make sure Photograph One meets all file size and format requirements.");
+            return;
+        }
+
+        const fileTwo = inputTwo.files && inputTwo.files[0];
+        const descTwoVal = descTwoInput ? descTwoInput.value.trim() : "";
+        if (fileTwo && descTwoVal === "") {
+            e.preventDefault();
+            showToast("please enter description");
+            if (descTwoInput) descTwoInput.focus();
+            return;
+        }
+
+        const errorTwoEl = document.getElementById('error_two');
+        const hasErrorTwo = errorTwoEl && errorTwoEl.style.display !== 'none' && errorTwoEl.textContent.trim() !== "";
+        if (fileTwo && hasErrorTwo) {
+            e.preventDefault();
+            showToast("Please make sure Photograph Two meets all file size and format requirements.");
+            return;
+        }
+
         if (formShouldSubmit) {
             return;
         }
         e.preventDefault();
-
-        const fileOne = inputOne.files && inputOne.files[0];
-        const fileTwo = inputTwo.files && inputTwo.files[0];
 
         if (fileOne && !fileTwo) {
             confirmModalText.innerText = "Do you want to add another image? Once saved, you cannot add or change images.";

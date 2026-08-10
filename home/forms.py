@@ -45,16 +45,25 @@ class RegistrationForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data.get('email').strip().lower()
+        if '@' not in email or '.' not in email:
+            raise ValidationError("Please enter a valid email address.")
         if User.objects.filter(email=email).exists():
             raise ValidationError("A user with this email address already exists.")
         return email
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone').strip()
-        validate_phone_number(phone)
+        if not phone.isdigit() or len(phone) != 10:
+            raise ValidationError("Mobile number must be exactly 10 digits.")
         if User.objects.filter(phone=phone).exists():
             raise ValidationError("A user with this phone number already exists.")
         return phone
+
+    def clean_pincode(self):
+        pincode = self.cleaned_data.get('pincode').strip()
+        if not pincode.isdigit() or len(pincode) != 6:
+            raise ValidationError("Pincode must be exactly 6 digits.")
+        return pincode
 
     def clean(self):
         cleaned_data = super().clean()
@@ -64,22 +73,35 @@ class RegistrationForm(forms.ModelForm):
         if password and confirm_password and password != confirm_password:
             self.add_error('confirm_password', "Passwords do not match.")
         
+        # Uppercase all string fields except email
+        for key, value in list(cleaned_data.items()):
+            if isinstance(value, str) and key not in ('password', 'confirm_password'):
+                if key == 'email':
+                    cleaned_data[key] = value.lower()
+                else:
+                    cleaned_data[key] = value.upper()
+        
         return cleaned_data
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        door = self.cleaned_data.get('door_no', '').strip()
-        lane = self.cleaned_data.get('apartment_lane', '').strip()
+        door = self.cleaned_data.get('door_no', '').strip().upper()
+        lane = self.cleaned_data.get('apartment_lane', '').strip().upper()
         state_obj = self.cleaned_data.get('state')
-        state_name = state_obj.name if state_obj else ''
-        city = self.cleaned_data.get('city', '').strip()
-        pincode = self.cleaned_data.get('pincode', '').strip()
+        state_name = state_obj.name.upper() if state_obj else ''
+        city = self.cleaned_data.get('city', '').strip().upper()
+        pincode = self.cleaned_data.get('pincode', '').strip().upper()
 
         user.state = state_name
 
         address_parts = [door, lane, state_name, city, pincode]
         filtered_parts = [p for p in address_parts if p]
-        user.address = ", ".join(filtered_parts)
+        user.address = ", ".join(filtered_parts).upper()
+        
+        user.full_name = user.full_name.upper()
+        user.email = user.email.lower()
+        user.city = user.city.upper()
+        user.pincode = user.pincode.upper()
 
         if commit:
             user.save()

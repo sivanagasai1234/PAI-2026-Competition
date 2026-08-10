@@ -74,28 +74,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
-import sys
-if 'test' in sys.argv or any('test' in arg for arg in sys.argv):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": "mydatabase",
+        "USER": "myuser",
+        "PASSWORD": "MyUser@12345",
+        "HOST": "127.0.0.1",
+        "PORT": "3306",
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": "mydatabase",
-            "USER": "myuser",
-            "PASSWORD": "MyUser@12345",
-            "HOST": "127.0.0.1",
-            "PORT": "3306",
-        }
-    }
+}
 
 # Custom User Auth
 AUTH_USER_MODEL = 'home.User'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "home.storage.s3_storage.ConfigurableStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
 AUTHENTICATION_BACKENDS = [
     'home.backends.EmailAuthBackend',
@@ -131,7 +132,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # User Media Uploads
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = BASE_DIR.parent / 'NPC-2026'
 
 # Session and Security
 SESSION_COOKIE_AGE = 1800  # 30 minutes

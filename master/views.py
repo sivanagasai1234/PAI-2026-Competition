@@ -96,10 +96,10 @@ class MasterDashboardView(View):
         today = timezone.now().date()
 
         # Stats counters
-        total_users = User.objects.filter(is_deleted=False).count()
-        active_users = User.objects.filter(statuscode=1, is_deleted=False).count()
-        inactive_users = User.objects.filter(statuscode=0, is_deleted=False).count()
-        deleted_users = User.objects.filter(is_deleted=True).count()
+        total_users = User.objects.filter(is_deleted=False, is_staff=False, is_superuser=False).count()
+        active_users = User.objects.filter(statuscode=1, is_deleted=False, is_staff=False, is_superuser=False).count()
+        inactive_users = User.objects.filter(statuscode=0, is_deleted=False, is_staff=False, is_superuser=False).count()
+        deleted_users = User.objects.filter(is_deleted=True, is_staff=False, is_superuser=False).count()
 
         total_images = UploadedImage.objects.count()
         images_today = UploadedImage.objects.filter(created_at__date=today).count()
@@ -115,7 +115,7 @@ class MasterDashboardView(View):
         # Recent activities Lists
         recent_user_activity = AuditLog.objects.filter(actor_type='USER')[:5]
         recent_admin_activity = AuditLog.objects.filter(actor_type='ADMIN')[:5]
-        recent_registrations = User.objects.filter(is_deleted=False).order_by('-created_at')[:5]
+        recent_registrations = User.objects.filter(is_deleted=False, is_staff=False, is_superuser=False).order_by('-created_at')[:5]
         recent_uploads = UploadedImage.objects.order_by('-created_at')[:5]
         recent_payments = Payment.objects.order_by('-timestamp')[:5]
 

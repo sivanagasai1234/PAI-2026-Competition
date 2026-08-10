@@ -149,8 +149,8 @@
                     {% for img in images %}
                     <div class="col-md-6">
                         <div class="border rounded-4 overflow-hidden bg-light position-relative">
-                            <a href="/media/{{ img.image_path }}" target="_blank" title="Click to view full size">
-                                <img src="/media/{{ img.image_path }}" class="img-fluid w-100 image-zoom"
+                            <a href="{{ img.image_url }}" target="_blank" title="Click to view full size">
+                                <img src="{{ img.image_url }}" class="img-fluid w-100 image-zoom"
                                     style="object-fit: cover; height: 220px; transition: transform .3s ease;"
                                     alt="Image Preview" loading="lazy">
                             </a>

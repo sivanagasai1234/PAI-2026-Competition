@@ -17,7 +17,7 @@ class HomeTestCase(TestCase):
         self.user = User.objects.create_user(
             email='testuser@example.com',
             full_name='Test User',
-            phone='+919999999999',
+            phone='9999999999',
             password='Password@123',
             pincode='110001',
             city='Delhi',
@@ -27,7 +27,7 @@ class HomeTestCase(TestCase):
 
     def test_validators(self):
         # Valid phone numbers
-        validate_phone_number('+919999999999')
+        validate_phone_number('9999999999')
         # Invalid phone should raise
         with self.assertRaises(Exception):
             validate_phone_number('1234')
@@ -47,7 +47,7 @@ class HomeTestCase(TestCase):
         response = self.client.post(reverse('home:register'), {
             'full_name': 'New User',
             'email': 'testuser@example.com',
-            'phone': '+918888888888',
+            'phone': '8888888888',
             'password': 'Password@123',
             'confirm_password': 'Password@123',
             'door_no': '123',
@@ -73,7 +73,7 @@ class HomeTestCase(TestCase):
         response = self.client.post(reverse('home:register'), {
             'full_name': 'New User',
             'email': 'testuser@example.com',
-            'phone': '+918888888888',
+            'phone': '8888888888',
             'password': 'Password@123',
             'confirm_password': 'Password@123',
             'door_no': '123',
