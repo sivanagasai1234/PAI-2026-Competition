@@ -5115,3 +5115,91 @@ Traceback (most recent call last):
     )
 django.template.exceptions.TemplateSyntaxError: Template: E:\photography_audition_2026\master\templates\master\users.html, Could not parse the remainder: '=='all'' from 'status=='all''
 ERROR 2026-08-10 12:14:21,033 log "GET /master/users/?tab_session_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMSIsImV4cCI6MTc4NjM0NTgzOX0.jXUdHP8pVwdjm5YHsreN5_VCkB8uzgMjsYViUqH8_fM HTTP/1.1" 500 327360
+ERROR 2026-08-10 14:42:23,140 log Internal Server Error: /master/login/
+Traceback (most recent call last):
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1031, in get_or_create
+    return self.get(**kwargs), False
+           ~~~~~~~~^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 683, in get
+    raise self.model.DoesNotExist(
+        "%s matching query does not exist." % self.model._meta.object_name
+    )
+home.models.User.DoesNotExist: User matching query does not exist.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\views\generic\base.py", line 105, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\views\generic\base.py", line 143, in dispatch
+    return handler(request, *args, **kwargs)
+  File "E:\photography_audition_2026\master\views.py", line 40, in post
+    admin_user, created = User.objects.get_or_create(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        email='admin@gmail.com',
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+        }
+        ^
+    )
+    ^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1033, in get_or_create
+    params = self._extract_model_params(defaults, **kwargs)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1131, in _extract_model_params
+    raise exceptions.FieldError(
+    ...<5 lines>...
+    )
+django.core.exceptions.FieldError: Invalid field name(s) for model User: 'is_active'.
+ERROR 2026-08-10 14:42:23,149 log "POST /master/login/ HTTP/1.1" 500 106510
+ERROR 2026-08-10 14:48:26,911 log Internal Server Error: /master/login/
+Traceback (most recent call last):
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1031, in get_or_create
+    return self.get(**kwargs), False
+           ~~~~~~~~^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 683, in get
+    raise self.model.DoesNotExist(
+        "%s matching query does not exist." % self.model._meta.object_name
+    )
+home.models.User.DoesNotExist: User matching query does not exist.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\views\generic\base.py", line 105, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\views\generic\base.py", line 143, in dispatch
+    return handler(request, *args, **kwargs)
+  File "E:\photography_audition_2026\master\views.py", line 40, in post
+    admin_user, created = User.objects.get_or_create(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        email='admin@gmail.com',
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+        }
+        ^
+    )
+    ^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1033, in get_or_create
+    params = self._extract_model_params(defaults, **kwargs)
+  File "E:\photography_audition_2026\venv\Lib\site-packages\django\db\models\query.py", line 1131, in _extract_model_params
+    raise exceptions.FieldError(
+    ...<5 lines>...
+    )
+django.core.exceptions.FieldError: Invalid field name(s) for model User: 'is_active'.
+ERROR 2026-08-10 14:48:26,916 log "POST /master/login/ HTTP/1.1" 500 106666

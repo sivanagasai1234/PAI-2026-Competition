@@ -161,6 +161,21 @@ def create_audit_log(request, action, description, target_user=None, metadata=No
         metadata=metadata
     )
 
+def to_ist(dt):
+    """
+    Converts a datetime object to Indian Standard Time (IST).
+    If naive, assumes it is in IST and makes it aware.
+    If aware, converts it to IST.
+    """
+    if dt is None:
+        return None
+    import pytz
+    from django.utils import timezone
+    ist_tz = pytz.timezone('Asia/Kolkata')
+    if timezone.is_naive(dt):
+        return timezone.make_aware(dt, ist_tz)
+    return dt.astimezone(ist_tz)
+
 def is_testing_mode():
     import sys
     return 'test' in sys.argv or any('test' in arg for arg in sys.argv)

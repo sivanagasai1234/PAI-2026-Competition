@@ -3,6 +3,7 @@ certifi==2026.7.22
 charset-normalizer==3.4.9
 Django==6.1
 idna==3.18
+mysqlclient==2.2.8
 pillow==12.3.0
 python-decouple==3.8
 razorpay==2.0.1
