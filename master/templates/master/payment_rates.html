@@ -1,0 +1,99 @@
+{% extends "master/base.html" %}
+
+{% block title %}Audition Configuration Utility - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Audition Utility Configurations</h2>
+            <p class="text-muted mb-0">Review dynamic event dates, fees, and image size constraints.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'master:payment_rate_history' %}" class="btn btn-outline-dark btn-sm rounded-pill px-4">
+                <i class="bi bi-clock-history me-1"></i> View Adjustment Logs
+            </a>
+        </div>
+    </div>
+
+    <!-- Utilities Config Section -->
+    <div class="mb-5">
+        <h4 class="fw-bold mb-3"><i class="bi bi-sliders me-2"></i>Parameter Constraints</h4>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 small text-uppercase">Config ID</th>
+                            <th class="border-0 small text-uppercase">Audition Fee</th>
+                            <th class="border-0 small text-uppercase">Allowed File Size</th>
+                            <th class="border-0 small text-uppercase text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rate in rates %}
+                        <tr>
+                            <td class="fw-bold text-dark">#{{ rate.id }}</td>
+                            <td class="fw-bold text-success">₹{{ rate.amount }}</td>
+                            <td>{{ rate.min_file_size }} MB - {{ rate.max_file_size }} MB</td>
+                            <td class="text-end">
+                                <a href="{% url 'master:payment_rate_edit' rate.id %}"
+                                    class="btn btn-dark btn-sm rounded-pill px-3">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit Parameters
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <p class="text-muted">No dynamic configurations found in utilities table.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Duration Section -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-calendar-event me-2"></i>Event Duration Schedule</h4>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 small text-uppercase">Event ID</th>
+                            <th class="border-0 small text-uppercase">Start Date</th>
+                            <th class="border-0 small text-uppercase">End Date</th>
+                            <th class="border-0 small text-uppercase text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td class="fw-bold text-dark">#{{ event.event_id }}</td>
+                            <td class="small text-muted">{{ event.start_date|date:"Y-m-d H:i" }}</td>
+                            <td class="small text-muted">{{ event.end_date|date:"Y-m-d H:i" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'master:event_duration_edit' event.event_id %}"
+                                    class="btn btn-dark btn-sm rounded-pill px-3">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit Schedule
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <p class="text-muted">No dynamic schedule found in event_duration table.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+INFO 2026-08-07 14:53:33,302 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 14:53:36,245 auth_service New user registered: artist@example.com (Inactive)
+INFO 2026-08-07 14:55:00,211 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 14:55:03,430 auth_service New user registered: artist@example.com (Inactive)
+INFO 2026-08-07 14:55:38,994 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 14:55:42,137 auth_service New user registered: artist@example.com (Inactive)
+INFO 2026-08-07 15:01:35,389 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 15:01:44,404 auth_service New user registered: artist@example.com (Inactive)
+INFO 2026-08-07 15:06:27,777 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 15:06:37,819 auth_service New user registered: artist@example.com (Inactive)
+WARNING 2026-08-07 15:07:47,829 auth_service Failed authentication attempt for sai@gmail.com
+WARNING 2026-08-07 15:08:17,969 auth_service Failed authentication attempt for sai@gmail.com
+INFO 2026-08-07 15:16:42,221 auth_service New user registered: sivanagasaipamarthi7@gmail.com (Inactive)
+INFO 2026-08-07 15:19:54,204 auth_service Successful authentication for sivanagasaipamarthi7@gmail.com
+INFO 2026-08-07 15:21:35,913 auth_service Successful authentication for sivanagasaipamarthi7@gmail.com
+INFO 2026-08-07 15:27:45,947 auth_service Successful authentication for pending@example.com
+INFO 2026-08-07 15:27:51,958 auth_service New user registered: artist@example.com (Inactive)
+INFO 2026-08-07 15:31:45,175 auth_service Successful authentication for sivanagasaipamarthi7@gmail.com
+INFO 2026-08-07 15:36:41,063 auth_service Successful authentication for sivanagasaipamarthi7@gmail.com

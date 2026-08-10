@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Registration - {{ brand_name }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        .wrapper {
+            width: 100%;
+            padding: 40px 0;
+            background-color: #f8fafc;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            background-color: #0b0c10;
+            padding: 30px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .content p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #334155;
+            margin: 0 0 20px 0;
+        }
+
+        .cta-box {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #0b0c10;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .footer {
+            padding: 30px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            background-color: #f1f5f9;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>{{ brand_name }}</h1>
+            </div>
+            <div class="content">
+                <p>Hello {{ user.full_name }},</p>
+                <p>Thank you for signing up for the <strong>PAI Academy</strong>. Your account has been registered
+                    successfully!</p>
+                <p>To access your contest dashboard and upload your photographs, you need to complete the entry
+                    registration fee payment.</p>
+
+                <div class="cta-box">
+                    <a href="{{ payment_url }}" class="btn">Proceed to Payment</a>
+                </div>
+
+                <p>If the button doesn't work, copy and paste the following link into your web browser:</p>
+                <p style="word-break: break-all; font-size: 14px; color: #64748b;">{{ payment_url }}</p>
+            </div>
+            <div class="footer">
+                &copy; 2026 {{ brand_name }}. All Rights Reserved.
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

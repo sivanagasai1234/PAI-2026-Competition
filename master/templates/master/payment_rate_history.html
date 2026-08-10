@@ -1,0 +1,73 @@
+{% extends "master/base.html" %}
+
+{% block title %}Adjustment Log History - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Adjustment Log History</h2>
+            <p class="text-muted mb-0">Append-only log of modifications to system parameters.</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0 small text-uppercase">Timestamp</th>
+                        <th class="border-0 small text-uppercase">Admin Actor</th>
+                        <th class="border-0 small text-uppercase">IP & Location</th>
+                        <th class="border-0 small text-uppercase">Adjustment Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in page_obj %}
+                    <tr>
+                        <td class="small text-muted text-nowrap">{{ h.timestamp|date:"Y-m-d H:i:s" }}</td>
+                        <td>
+                            <div class="small fw-semibold text-dark">{{ h.actor_username }}</div>
+                            <div class="text-muted small text-truncate" style="max-width: 150px;">{{ h.user_agent }}</div>
+                        </td>
+                        <td class="small">
+                            <div class="text-dark">{{ h.ip_address }}</div>
+                            <div class="text-muted small">{{ h.location }} ({{ h.device }})</div>
+                        </td>
+                        <td class="small text-dark">{{ h.description }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <i class="bi bi-clock-history text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">No utility config changes recorded in the audit logs yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link bg-dark border-dark text-white">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link text-dark" href="?page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

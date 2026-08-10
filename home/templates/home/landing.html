@@ -1,0 +1,604 @@
+{% extends 'home/base.html' %}
+{% load static %}
+
+{% block title %}PAI Academy - National Photography Contest 2026{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner Section (Light / White Theme) -->
+<section class="hero-banner py-5 d-flex align-items-center position-relative overflow-hidden"
+    style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 1px solid #e2e8f0;">
+    <!-- Clean background grid effect -->
+    <div class="position-absolute inset-0 opacity-5"
+        style="background-size: 20px 20px; background-image: linear-gradient(to right, #64748b 1px, transparent 1px), linear-gradient(to bottom, #64748b 1px, transparent 1px);">
+    </div>
+
+    <div class="container py-4 py-lg-5 position-relative" style="z-index: 1;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 text-center text-lg-start">
+                <!-- Association Header -->
+                <div class="mb-3">
+                    <span
+                        class="badge bg-dark text-white rounded-pill px-3 py-2 mb-2 text-uppercase tracking-wider fw-bold"
+                        style="font-size: 0.75rem; letter-spacing: 0.05em;">Photography Academy of India (PAI)</span>
+                    <div class="text-secondary mt-1 fs-6">
+                        in Association with <strong class="text-dark">Andhra Pradesh State Creativity & Culture
+                            Commission, Govt. of A. P.</strong>
+                    </div>
+                </div>
+
+                <h1 class="display-4 serif-font mb-2 fw-bold text-dark" style="line-height: 1.2;">National Photography
+                    Contest 2026</h1>
+                <h3 class="h4 serif-font mb-4 fw-semibold" style="color: #0b0c10 !important;">Photo
+                    Exhibition & Award Presentation</h3>
+
+                <!-- Inspiring Theme Callout Banner -->
+                <div class="card bg-white border shadow-sm p-4 rounded-4 mb-4"
+                    style="border-left: 5px solid #000000 !important;">
+                    <h6 class="fw-bold text-uppercase tracking-wider mb-2" style="color: #000000; font-size: 0.8rem;"><i
+                            class="bi bi-award-fill me-1"></i> Inspiring Theme</h6>
+                    <h4 class="serif-font fw-bold text-dark mb-2">My India: 80 Years of Democracy and Freedom</h4>
+                    <p class="text-secondary mb-0 small" style="line-height: 1.6;">
+                        The Photography Academy of India is pleased to propose and conduct National Photography Salon
+                        2026. This unique national salon is envisioned as a photographic tribute to India's Independence
+                        Day, celebrating the democratic spirit, unity, culture, heritage, diversity, patriotism, and
+                        aspirations of our great nation through the creative vision of photographers from every corner
+                        of India. Unlike conventional photography competitions, this salon has a special meaning and
+                        significance.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
+                    <a href="{% url 'home:register' %}" class="btn btn-premium px-4 py-3 text-white border-0"
+                        style="background: #000000; border-radius: 50px; font-weight: 600;">
+                        <i class="bi bi-pencil-square me-2"></i>Register and Submit Portfolio
+                    </a>
+                    <a href="#about" class="btn btn-outline-dark px-4 py-3 rounded-pill" style="font-weight: 600;">
+                        <i class="bi-info-circle me-2"></i>Read Requirements
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center">
+                <div class="card border shadow-lg rounded-4 overflow-hidden bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        <h4 class="fw-bold serif-font mb-4 text-dark"
+                            style="border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;">Quick Contest Overview</h4>
+
+                        <div class="d-flex align-items-center mb-4 text-start">
+                            <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 me-3">
+                                <i class="bi bi-cash-coin fs-4" style="color: #0b0c10 !important;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Total Cash Awards</h6>
+                                <p class="text-muted mb-0 small">Rs. 2,00,000-00 (Sixty Awards)</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-4 text-start">
+                            <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 me-3">
+                                <i class="bi bi-camera-fill fs-4" style="color: #0b0c10 !important;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Shooting Schedule</h6>
+                                <p class="text-muted mb-0 small">15 August 2026, 6 AM to 6 PM only</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-4 text-start">
+                            <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 me-3">
+                                <i class="bi bi-wallet2 fs-4" style="color: #0b0c10 !important;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Entry Fee</h6>
+                                <p class="text-muted mb-0 small">Rs. {{ REGISTRATION_FEE }} (Maximum of 2 digital
+                                    images)</p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 bg-light opacity-50">
+
+                        <div class="text-center bg-light p-3 rounded-4">
+                            <div class="text-muted small mb-2">Exhibition & Award Presentation Venue:</div>
+                            <h6 class="fw-bold mb-0 text-dark">Balotsav Bhavan, Vijayawada, A.P.</h6>
+                            <small class="text-muted d-block mt-1">Date: 2nd October 2026, 11:00 AM</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Timeline / Calendar of Events -->
+<section class="py-5 bg-white" id="about">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-w-2xl mx-auto" style="max-width: 600px;">
+            <h2 class="serif-font fw-bold display-5 mb-2 text-dark">Calendar of Events</h2>
+            <p class="text-muted">Important dates and submission schedule for the National Photography Contest 2026.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg col-md-4 col-sm-6 col-12">
+                <div class="card border shadow-sm rounded-4 text-center p-4 bg-white h-100 transition-hover">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-camera fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-dark">Photo Shooting</h6>
+                    <h5 class="text-dark fw-bold mb-2">15.08.2026</h5>
+                    <p class="text-muted small mb-0">6 AM to 6 PM (12 Hours Only)</p>
+                </div>
+            </div>
+
+            <div class="col-lg col-md-4 col-sm-6 col-12">
+                <div class="card border shadow-sm rounded-4 text-center p-4 bg-white h-100 transition-hover">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-calendar-x fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-dark">Submissions Close</h6>
+                    <h5 class="text-dark fw-bold mb-2">25.08.2026</h5>
+                    <p class="text-muted small mb-0">Through this website</p>
+                </div>
+            </div>
+
+            <div class="col-lg col-md-4 col-sm-6 col-12">
+                <div class="card border shadow-sm rounded-4 text-center p-4 bg-white h-100 transition-hover">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-hammer fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-dark">Date of Judgement</h6>
+                    <h5 class="text-dark fw-bold mb-2">05.09.2026</h5>
+                    <p class="text-muted small mb-0">At 5:00 PM</p>
+                </div>
+            </div>
+
+            <div class="col-lg col-md-4 col-sm-6 col-12">
+                <div class="card border shadow-sm rounded-4 text-center p-4 bg-white h-100 transition-hover">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-megaphone fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-dark">Publication of Results</h6>
+                    <h5 class="text-dark fw-bold mb-2">10.09.2026</h5>
+                    <p class="text-muted small mb-0">At 10:00 AM</p>
+                </div>
+            </div>
+
+            <div class="col-lg col-md-4 col-sm-6 col-12">
+                <div class="card border shadow-sm rounded-4 text-center p-4 bg-white h-100 transition-hover">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-trophy fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1 text-dark">Awards Presentation</h6>
+                    <h5 class="text-dark fw-bold mb-2">02.10.2026</h5>
+                    <p class="text-muted small mb-0">At 11:00 AM</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Specifications and Requirements -->
+<section class="py-5 bg-light" style="border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+    <div class="container py-4">
+        <div class="row g-5">
+            <!-- Left Side Details -->
+            <div class="col-lg-6">
+                <h3 class="serif-font fw-bold mb-4 text-dark"><i class="bi bi-check-circle-fill text-dark me-2"></i>Eligibility & Themes</h3>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-2">Who Can Participate?</h5>
+                    <p class="text-secondary small mb-0">
+                        The salon is open to all photographers who are citizens or residents of India, including
+                        professional photographers, amateur photographers, students, photojournalists, members of
+                        photography clubs, and independent visual storytellers.
+                    </p>
+                </div>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Strict
+                        Capture Specifications</h5>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        <li class="mb-2"><strong>Professional Camera Only:</strong> Every image must be captured in a
+                        professional camera. Mobile photos and mobile shots are strictly not accepted.</li>
+                        <li class="mb-2"><strong>Only Colour Images:</strong> Submissions must be color photographs
+                            only.</li>
+                        <li class="mb-2"><strong>Shot on 15 August 2026:</strong> Every photograph submitted must be
+                            captured only on 15 August 2026. Photographs taken before or after 15 August 2026 will not
+                            be eligible for the salon. Old images clicked prior to 15th of August 2026 shall be strictly
+                            avoided.</li>
+                    </ul>
+                </div>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4">
+                    <h5 class="fw-bold text-dark mb-2">Suggested Subjects & Grandeur Moments:</h5>
+                    <div class="row row-cols-md-2 g-2 small text-secondary">
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Flag
+                            hoisting ceremonies</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Patriotic
+                            celebrations</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Cultural
+                            performances</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> School and
+                            college events</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Village &
+                            urban celebrations</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i>
+                            Military/police ceremonies</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Traditions
+                            and diversity</div>
+                        <div><i class="bi bi-dot text-dark fs-5"></i> Expressing
+                            national pride</div>
+                        <div class="col-12"><i class="bi bi-dot text-dark fs-5"></i> Any inspiring moment that reflects the true
+                            spirit of My India</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side Digital Specs & Guidelines -->
+            <div class="col-lg-6">
+                <h3 class="serif-font fw-bold mb-4 text-dark"><i class="bi bi-gear-fill text-dark me-2"></i>Digital File Requirements</h3>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-3">Submission Specifications</h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="bg-light p-3 rounded-3 border">
+                                <span class="text-muted d-block small">File Format</span>
+                                <strong class="text-dark">JPEG format only</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="bg-light p-3 rounded-3 border">
+                                <span class="text-muted d-block small">Print Dimensions</span>
+                                <strong class="text-dark">12 x 18 inches (Soft Copy only)</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="bg-light p-3 rounded-3 border">
+                                <span class="text-muted d-block small">File Size Limit</span>
+                                <strong class="text-dark">2 MB to {{ utility.max_file_size|floatformat:0 }} MB</strong>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="bg-light p-3 rounded-3 border">
+                                <span class="text-muted d-block small">Image Title</span>
+                                <strong class="text-dark">Max 50 characters (English)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-2">Panel of Judges</h5>
+                    <p class="text-secondary small mb-0">
+                        <strong>Confidential.</strong> Eminent teacher-photographers, award-winning international
+                        photographers, and reputed photojournalists will be appointed by the PAI to oversee the
+                        selection process.
+                    </p>
+                </div>
+
+                <div class="card border shadow-sm bg-white p-4 rounded-4">
+                    <h5 class="fw-bold text-dark mb-2">Salon Catalogue</h5>
+                    <p class="text-secondary small mb-0">
+                        All contestants will receive a high-quality, full-colour catalogue (8 × 12 inches) in both
+                        digital and printed formats. The e-catalogue will be sent to all contestants immediately after
+                        the catalogue is officially released. The printed catalogue will be dispatched within one week
+                        of the release.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Prize & Cash Awards Section (White theme style) -->
+<section class="py-5 bg-white">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-w-2xl mx-auto" style="max-width: 600px;">
+            <h2 class="serif-font fw-bold display-5 mb-2 text-dark">Contest Awards</h2>
+            <p class="text-muted">Total cash pool of Rs. 2,00,000-00 sponsored by Photography Academy of India.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card border shadow-sm p-4 rounded-4 h-100 text-center bg-light">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 55px; height: 55px;">
+                        <i class="bi bi-award fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">Best Independence Day Celebration 2026 Award</h5>
+                    <h4 class="fw-bold mb-1 text-dark">Rs. 5,000</h4>
+                    <p class="text-muted small mb-0">Gold Medal & Certificate<br><strong>Total: 20 Awards</strong></p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card border shadow-sm p-4 rounded-4 h-100 text-center bg-light">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 55px; height: 55px;">
+                        <i class="bi bi-award fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">Spirit of India Excellence Award</h5>
+                    <h4 class="fw-bold mb-1 text-dark">Rs. 3,000</h4>
+                    <p class="text-muted small mb-0">Excellence Certificate<br><strong>Total: 10 Awards</strong></p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card border shadow-sm p-4 rounded-4 h-100 text-center bg-light">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 55px; height: 55px;">
+                        <i class="bi bi-award fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">Indian Heritage & Patriotism Award</h5>
+                    <h4 class="fw-bold mb-1 text-dark">Rs. 2,500</h4>
+                    <p class="text-muted small mb-0">Patriotism Certificate & Medal<br><strong>Total: 20 Awards</strong></p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card border shadow-sm p-4 rounded-4 h-100 text-center bg-light">
+                    <div class="rounded-circle bg-dark bg-opacity-10 text-dark mx-auto mb-3 d-flex align-items-center justify-content-center"
+                        style="width: 55px; height: 55px;">
+                        <i class="bi bi-award fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">Pride of India Appreciation Award</h5>
+                    <h4 class="fw-bold mb-1 text-dark">Rs. 2,000</h4>
+                    <p class="text-muted small mb-0">Appreciation Certificate<br><strong>Total: 10 Awards</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Terms and Conditions -->
+<section class="py-5 bg-light" style="border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+    <div class="container py-4">
+        <div class="text-center mb-5 max-w-2xl mx-auto" style="max-width: 600px;">
+            <h2 class="serif-font fw-bold display-5 mb-2 text-dark">Terms and Conditions</h2>
+            <p class="text-muted">General rules of entry and participation in the National Photography Contest 2026.</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="accordion accordion-flush" id="termsAccordion">
+                    <div class="accordion-item border-bottom bg-transparent">
+                        <h2 class="accordion-header" id="flush-headingOne">
+                            <button class="accordion-button collapsed fw-bold bg-transparent text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false"
+                                aria-controls="flush-collapseOne">
+                                1. Participant Eligibility & Submissions limit
+                            </button>
+                        </h2>
+                        <div id="flush-collapseOne" class="accordion-collapse collapse show"
+                            aria-labelledby="flush-headingOne" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Contest is open for citizens of India. One Participant and One Entry. Maximum of two
+                                digital images only per one theme. Title must be very small, maximum 50 characters in
+                                English.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom bg-transparent">
+                        <h2 class="accordion-header" id="flush-headingTwo">
+                            <button class="accordion-button collapsed fw-bold bg-transparent text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false"
+                                aria-controls="flush-collapseTwo">
+                                2. Camera Restrictions (No Mobile Photos)
+                            </button>
+                        </h2>
+                        <div id="flush-collapseTwo" class="accordion-collapse collapse"
+                            aria-labelledby="flush-headingTwo" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Choice of subject is left to the individuals. But they should capture the image in a
+                                professional camera. Mobile photos and mobile shots are not accepted.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom bg-transparent">
+                        <h2 class="accordion-header" id="flush-headingThree">
+                            <button class="accordion-button collapsed fw-bold bg-transparent text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#flush-collapseThree" aria-expanded="false"
+                                aria-controls="flush-collapseThree">
+                                3. Authorship & Watermarks
+                            </button>
+                        </h2>
+                        <div id="flush-collapseThree" class="accordion-collapse collapse"
+                            aria-labelledby="flush-headingThree" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Contestants must be the authors of the works they submit and certify that they are the
+                                sole owners. Photographs should not contain title, name, watermark, or any other form of
+                                identification.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom bg-transparent">
+                        <h2 class="accordion-header" id="flush-headingFour">
+                            <button class="accordion-button collapsed fw-bold bg-transparent text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#flush-collapseFour" aria-expanded="false"
+                                aria-controls="flush-collapseFour">
+                                4. Submission Timeliness & Judging
+                            </button>
+                        </h2>
+                        <div id="flush-collapseFour" class="accordion-collapse collapse"
+                            aria-labelledby="flush-headingFour" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Participants are advised to submit photos in advance to avoid delay. Late entries will
+                                be rejected. The decision of the Panel of Judges is final and binding. No appeal for
+                                reconsideration will be entertained.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border-bottom bg-transparent">
+                        <h2 class="accordion-header" id="flush-headingFive">
+                            <button class="accordion-button collapsed fw-bold bg-transparent text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#flush-collapseFive" aria-expanded="false"
+                                aria-controls="flush-collapseFive">
+                                5. Catalogue & Exhibition Details
+                            </button>
+                        </h2>
+                        <div id="flush-collapseFive" class="accordion-collapse collapse"
+                            aria-labelledby="flush-headingFive" data-bs-parent="#termsAccordion">
+                            <div class="accordion-body text-secondary small">
+                                All contestants will receive a high-quality, full-colour catalogue (8 × 12 inches) in
+                                both digital and printed formats. The e-catalogue will be sent to all contestants
+                                immediately after the catalogue is officially released. Selected photos will be
+                                displayed in the Exhibition Hall on the day of the award presentation.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Venue Information & Exhibition Schedule -->
+<section class="py-5 bg-white">
+    <div class="container py-4">
+        <div class="card border shadow rounded-4 overflow-hidden bg-white">
+            <div class="row g-0">
+                <div class="col-lg-6 bg-dark text-white p-5 d-flex flex-column justify-content-center">
+                    <span
+                        class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3 align-self-start text-uppercase tracking-wider fw-bold"
+                        style="font-size: 0.75rem;">Venue Details</span>
+                    <h3 class="serif-font fw-bold display-6 mb-3 text-white">Exhibition Hall</h3>
+                    <p class="text-white-50 fs-5 mb-4">
+                        Balotsav Bhavan,<br>
+                        Near Raghavaiah Park, M G Road,<br>
+                        Vijayawada, Andhra Pradesh, India
+                    </p>
+                    <div class="d-flex align-items-center text-warning mb-3">
+                        <i class="bi bi-clock-fill fs-4 me-2"></i>
+                        <div>
+                            <span class="fw-bold d-block text-warning">Awards & Photo Exhibition:</span>
+                            <span class="small text-white-50">2nd October, 2026 (Friday) at 11:00 AM (Mahatma Gandhi’s
+                                Birthday)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 p-5 d-flex flex-column justify-content-center">
+                    <h3 class="serif-font fw-bold mb-4 text-dark font-sans">Organizing Committee</h3>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 me-3">
+                            <i class="bi bi-person-fill fs-3" style="color: #0b0c10 !important;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark font-sans">R. V. Sharma</h6>
+                            <p class="text-muted small mb-1">FIIPC, ARPS, AFIP, APSS</p>
+                            <a href="tel:+919440273056" class="text-dark small fw-bold text-decoration-none"><i
+                                    class="bi bi-telephone-fill me-1 text-dark"></i> +91 94402 73056</a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-dark bg-opacity-10 text-dark p-3 me-3">
+                            <i class="bi bi-person-badge-fill fs-3" style="color: #0b0c10 !important;"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-dark font-sans">T. Srinivasa Reddy <span
+                                    class="badge bg-dark ms-1 small">Chairman</span></h6>
+                            <p class="text-muted small mb-1">MAPS, MFIP, FRPS, EPSA, FIIPC</p>
+                            <a href="tel:+919848074688" class="text-dark small fw-bold text-decoration-none"><i
+                                    class="bi bi-telephone-fill me-1 text-dark"></i> +91 98480 74688</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner (Light theme style) -->
+<section class="py-5"
+    style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-top: 1px solid #e2e8f0;">
+    <div class="container py-5 text-center">
+        <h3 class="serif-font fw-bold text-dark mb-3 fs-2">Ready to Participate in Salon 2026?</h3>
+        <p class="text-secondary mb-4 mx-auto" style="max-width: 550px;">
+            Secure your entry for only <strong>Rs. {{ REGISTRATION_FEE }}</strong>. Submit your digital Contest
+            photographs and stand a chance to win from Rs. 2,00,000 cash pool.
+        </p>
+        <div class="d-flex justify-content-center">
+            <a href="{% url 'home:register' %}" class="btn btn-premium px-5 py-3 rounded-pill fs-6 border-0 text-white"
+                style="background: #000000; font-weight: 600;">
+                <i class="bi bi-rocket-takeoff-fill me-2"></i>Register Now
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Event Alert Modal -->
+<div class="modal fade" id="eventAlertModal" tabindex="-1" aria-labelledby="eventAlertModalLabel" aria-hidden="true"
+    style="z-index: 3000;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg" style="background: #ffffff; color: #1e293b;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold serif-font text-dark" id="eventAlertModalLabel"><i
+                        class="bi bi-info-circle-fill text-dark me-2"></i>Contest
+                    Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p id="eventAlertModalText" class="text-secondary mb-0 fw-semibold" style="line-height: 1.6;"></p>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-premium px-4 rounded-pill text-white" data-bs-dismiss="modal"
+                    style="background: #000000; border-color: #000000; font-weight: 600;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const eventStatus = {
+            hasEvent: {% if event %}true{% else %} false{% endif %},
+        isStarted: {% if event and now >= event.start_date %} true{% else %} false{% endif %},
+        isEnded: {% if event and now > event.end_date %} true{% else %} false{% endif %},
+        startDateStr: "{{ event.start_date|date:'d F Y, h:i A' }}",
+            endDateStr: "{{ event.end_date|date:'d F Y, h:i A' }}"
+    };
+
+    const eventAlertModal = new bootstrap.Modal(document.getElementById('eventAlertModal'));
+    const eventAlertModalText = document.getElementById('eventAlertModalText');
+
+    document.addEventListener('click', function (e) {
+        const a = e.target.closest('a');
+        if (a) {
+            const href = a.getAttribute('href') || '';
+            // Intercept login or register links
+            if (href.includes('/login/') || href.includes('/register/')) {
+                if (eventStatus.hasEvent) {
+                    if (!eventStatus.isStarted) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        eventAlertModalText.innerText = "Event will start on " + eventStatus.startDateStr + ". Registrations and submissions are not open yet. Please check back later.";
+                        eventAlertModal.show();
+                        return false;
+                    }
+                    if (eventStatus.isEnded) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        eventAlertModalText.innerText = "The event is completed. Please wait for results.";
+                        eventAlertModal.show();
+                        return false;
+                    }
+                }
+            }
+        }
+    }, true);
+});
+</script>
+{% endblock %}

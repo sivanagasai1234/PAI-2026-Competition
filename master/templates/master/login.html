@@ -1,0 +1,86 @@
+{% extends "master/base.html" %}
+
+{% block title %}Master Login - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5 col-xl-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-camera2 fs-1 text-dark"></i>
+                    <h2 class="serif-font fw-bold mt-2">PAI Academy</h2>
+                    <p class="text-muted">Master Administration Console</p>
+                </div>
+                
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-4 p-md-5">
+                        <form method="POST" id="admin-login-form">
+                            {% csrf_token %}
+                            
+                            <div class="mb-4">
+                                <label for="id_username" class="form-label small fw-medium text-secondary">Username or Email</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger small mt-1 px-2">{{ form.username.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_password" class="form-label small fw-medium text-secondary">Password</label>
+                                <div class="position-relative">
+                                    {{ form.password }}
+                                    <button class="btn btn-link text-secondary position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0" type="button" id="togglePassword" style="z-index: 10;">
+                                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}
+                                    <div class="text-danger small mt-1 px-2">{{ form.password.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-grid mt-4 pt-2">
+                                <button type="submit" class="btn btn-premium py-3 rounded-pill fw-bold">
+                                    <i class="bi bi-shield-lock-fill me-2"></i>Authenticate Admin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'home:landing' %}" class="text-muted text-decoration-none small">
+                        <i class="bi bi-arrow-left me-1"></i> Return to Participant Site
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('admin-login-form').addEventListener('submit', function() {
+        sessionStorage.setItem('tab_session_active', 'true');
+    });
+
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('id_password');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+    
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if (type === 'password') {
+                togglePasswordIcon.classList.remove('bi-eye-slash');
+                togglePasswordIcon.classList.add('bi-eye');
+            } else {
+                togglePasswordIcon.classList.remove('bi-eye');
+                togglePasswordIcon.classList.add('bi-eye-slash');
+            }
+        });
+    }
+</script>
+{% endblock %}

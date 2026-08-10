@@ -1,0 +1,130 @@
+{% extends 'home/base.html' %}
+
+{% block title %}Verify Email - OTP Verification Code{% endblock %}
+
+
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 140px);">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-6 col-lg-5 col-xl-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-check fs-1 text-dark"></i>
+                <h2 class="serif-font fw-bold mt-2">Email Verification</h2>
+                <p class="text-muted">Enter the 6-digit OTP code sent to <strong class="text-dark">{{ email }}</strong>.</p>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form method="POST" id="otp-form">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="otpCode" class="form-label small fw-medium text-secondary">Verification
+                                Code</label>
+                            <input type="text" class="form-control rounded-pill text-center fs-8 letter-spacing-4"
+                                id="otpCode" name="otp" placeholder="Please enter otp" maxlength="6" pattern="[0-9]{6}"
+                                required autocomplete="one-time-code">
+                        </div>
+
+                        <div class="d-grid mt-4 pt-2">
+                            <button type="submit" class="btn btn-premium py-3 rounded-pill fw-bold">
+                                <i class="bi bi-check-circle-fill me-2"></i>Verify Code
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <span class="text-muted small">Didn't receive the code?</span>
+                            <button id="resend-btn" class="btn btn-link text-decoration-none small p-0 ms-1 fw-bold text-dark" disabled type="button" onclick="resendOtp()">Resend OTP (<span id="countdown">60</span>s)</button>
+                            <div class="text-success small mt-2 d-none" id="resend-success">Verification code has been resent to your email.</div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'home:register' %}" class="text-muted text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i> Register another profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let timeLeft = 60;
+    let countdownEl = document.getElementById('countdown');
+    const resendBtn = document.getElementById('resend-btn');
+    const resendSuccess = document.getElementById('resend-success');
+
+    function startTimer() {
+        resendBtn.disabled = true;
+        timeLeft = 60;
+        countdownEl.innerText = timeLeft;
+        
+        const timer = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                resendBtn.disabled = false;
+                resendBtn.innerHTML = 'Resend OTP';
+            } else {
+                if (countdownEl) {
+                    countdownEl.innerText = timeLeft;
+                }
+            }
+        }, 1000);
+    }
+
+    startTimer();
+
+    function resendOtp() {
+        resendBtn.disabled = true;
+        resendSuccess.classList.add('d-none');
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const resetToken = urlParams.get('reset_token');
+        const token = resetToken || sessionStorage.getItem('tab_session_token');
+        const bodyData = new URLSearchParams();
+        if (token) {
+            bodyData.append('reset_token', token);
+            bodyData.append('tab_session_token', token);
+        }
+        
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch("{% url 'home:resend_otp' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: bodyData.toString()
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resendSuccess.classList.remove('d-none');
+                resendSuccess.innerText = data.message;
+                resendBtn.innerHTML = 'Resend OTP (<span id="countdown">60</span>s)';
+                countdownEl = document.getElementById('countdown');
+                startTimer();
+            } else {
+                alert(data.message || 'Error resending OTP.');
+                resendBtn.disabled = false;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Failed to resend OTP. Please try again.');
+            resendBtn.disabled = false;
+        });
+    }
+
+    document.getElementById('otp-form').addEventListener('submit', function() {
+        sessionStorage.setItem('tab_session_active', 'true');
+    });
+</script>
+{% endblock %}

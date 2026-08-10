@@ -1,0 +1,49 @@
+{% extends 'home/base.html' %}
+{% block title %}My Gallery - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Main Gallery Display -->
+        <div class="col-12">
+            <div class="card card-glass p-4 p-md-5 border shadow-sm">
+                <div class="d-md-flex align-items-center justify-content-between mb-5">
+                    <div>
+                        <h3 class="fw-bold serif-font mb-1"><i class="bi bi-images me-2 text-dark"></i>My Contest
+                            Submissions</h3>
+                        <p class="text-muted small mb-0">These are the photographs currently under jury evaluation.</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    {% for img in images %}
+                    <div class="col-md-6">
+                        <div class="card border border-light overflow-hidden shadow-sm h-100"
+                            style="border-radius: 16px;">
+                            <div style="height: 300px; overflow: hidden; background: #fafafa;"
+                                class="position-relative">
+                                <img src="{{ img.url }}" class="img-fluid w-100 h-100" style="object-fit: contain;"
+                                    alt="Upload {{ img.index }}">
+                            </div>
+                            <div class="card-body p-4">
+                                <span class="badge bg-secondary mb-2 small rounded-pill px-2.5 py-1">Photograph {{ img.index }}</span>
+                                <h5 class="fw-bold serif-font mb-2 text-dark">Description</h5>
+                                <p class="text-secondary small mb-0">{{ img.description }}</p>
+                                <hr class="my-2 opacity-25">
+                                <span class="text-muted small text-truncate d-block" style="font-size: 0.75rem;">File:
+                                    {{ img.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-images text-muted fs-1 mb-3"></i>
+                        <p class="text-muted mb-0">No photographs uploaded yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+WARNING 2026-08-07 14:53:33,306 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:53:33,306 payment_service Mock Razorpay order created: order_mock_371d2d89ef52 for amount 500.00
+WARNING 2026-08-07 14:53:36,248 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:53:36,248 payment_service Mock Razorpay order created: order_mock_ba60ef86d50c for amount 500.00
+WARNING 2026-08-07 14:53:37,701 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:53:37,701 payment_service Mock Razorpay order created: order_mock_3596dc03ee8e for amount 500.00
+INFO 2026-08-07 14:53:39,164 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:53:39,170 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+WARNING 2026-08-07 14:55:00,216 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:00,216 payment_service Mock Razorpay order created: order_mock_d3aef0768eeb for amount 500.00
+WARNING 2026-08-07 14:55:03,434 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:03,434 payment_service Mock Razorpay order created: order_mock_351f8b48e3b0 for amount 500.00
+WARNING 2026-08-07 14:55:04,972 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:04,972 payment_service Mock Razorpay order created: order_mock_dd588bf394df for amount 500.00
+INFO 2026-08-07 14:55:06,648 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:55:06,655 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+WARNING 2026-08-07 14:55:38,998 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:38,999 payment_service Mock Razorpay order created: order_mock_9a0fb468d222 for amount 500.00
+WARNING 2026-08-07 14:55:42,141 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:42,141 payment_service Mock Razorpay order created: order_mock_e8ce0403c5e4 for amount 500.00
+WARNING 2026-08-07 14:55:43,715 payment_service Razorpay credentials missing or placeholder. Running in Mock/Sandbox Sandbox mode.
+INFO 2026-08-07 14:55:43,715 payment_service Mock Razorpay order created: order_mock_818841f51c78 for amount 500.00
+INFO 2026-08-07 14:55:45,229 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:55:45,233 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 14:56:07,014 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:56:07,023 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 14:56:22,950 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:56:22,957 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 14:57:11,944 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:57:11,959 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 14:57:40,216 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:57:40,224 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 14:58:21,725 payment_service Bypassing signature verification for mock order.
+CRITICAL 2026-08-07 14:58:21,733 views Critical error during payment verification: You have multiple authentication backends configured and therefore must provide the `backend` argument or set the `backend` attribute on the user.
+INFO 2026-08-07 15:01:36,476 payment_service Razorpay order created successfully: order_TMpb12V46AysyY
+INFO 2026-08-07 15:01:45,603 payment_service Razorpay order created successfully: order_TMpbB3YBc5WjIM
+INFO 2026-08-07 15:01:50,651 payment_service Razorpay order created successfully: order_TMpbGYo6EbcfSp
+INFO 2026-08-07 15:01:54,508 payment_service Bypassing signature verification for mock order.
+INFO 2026-08-07 15:01:54,518 views Payment successful for auditionee@example.com. Account activated.
+INFO 2026-08-07 15:06:29,118 payment_service Razorpay order created successfully: order_TMpgAXUtTjLJ3m
+INFO 2026-08-07 15:06:39,688 payment_service Razorpay order created successfully: order_TMpgM4gm3Wyiu8
+INFO 2026-08-07 15:06:44,789 payment_service Razorpay order created successfully: order_TMpgRe76rJnOnF
+INFO 2026-08-07 15:06:48,677 payment_service Bypassing signature verification for mock order.
+INFO 2026-08-07 15:06:48,688 views Payment successful for auditionee@example.com. Account activated.
+INFO 2026-08-07 15:16:43,667 payment_service Razorpay order created successfully: order_TMpqzLomFj9f7H
+INFO 2026-08-07 15:19:55,240 payment_service Razorpay order created successfully: order_TMpuMSMqZ9hbu0
+INFO 2026-08-07 15:20:08,030 payment_service Razorpay order created successfully: order_TMpuaQ8VhnHjAL
+INFO 2026-08-07 15:21:37,113 payment_service Razorpay order created successfully: order_TMpw9eN6d9y9c5
+INFO 2026-08-07 15:23:40,944 views Payment recorded as FAILED for sivanagasaipamarthi7@gmail.com. Reason: International cards are not supported. Please contact our support team for help
+INFO 2026-08-07 15:24:05,975 payment_service Razorpay order created successfully: order_TMpymA37nysWOz
+INFO 2026-08-07 15:26:26,428 payment_service Razorpay order created successfully: order_TMq1FRyCHa9ei6
+INFO 2026-08-07 15:27:46,728 payment_service Razorpay order created successfully: order_TMq2f6pnK7BnKB
+INFO 2026-08-07 15:27:52,663 payment_service Razorpay order created successfully: order_TMq2lb7jdeWxFH
+INFO 2026-08-07 15:27:56,135 payment_service Razorpay order created successfully: order_TMq2pNJ2SpRiPF
+INFO 2026-08-07 15:27:58,751 payment_service Bypassing signature verification for mock order.
+INFO 2026-08-07 15:27:58,757 views Payment successful for auditionee@example.com. Account activated.
+INFO 2026-08-07 15:31:46,375 payment_service Razorpay order created successfully: order_TMq6shGBRo4RBl
+INFO 2026-08-07 15:33:53,228 payment_service Razorpay order created successfully: order_TMq97AlfbkIyQP
+INFO 2026-08-07 15:36:42,119 payment_service Razorpay order created successfully: order_TMqC5WpOfa8qNA
+INFO 2026-08-07 15:37:53,767 views Payment recorded as FAILED for sivanagasaipamarthi7@gmail.com. Reason: International cards are not supported. Please contact our support team for help
+INFO 2026-08-07 15:38:34,762 payment_service Razorpay order created successfully: order_TMqE4TvtpqhQNt
+INFO 2026-08-07 15:41:12,652 payment_service Razorpay payment signature verified for order order_TMqE4TvtpqhQNt
+INFO 2026-08-07 15:41:12,690 views Payment successful for sivanagasaipamarthi7@gmail.com. Account activated.

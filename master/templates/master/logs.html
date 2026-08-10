@@ -1,0 +1,103 @@
+{% extends "master/base.html" %}
+
+{% block title %}User Activity Logs - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">User Activity Logs</h2>
+            <p class="text-muted mb-0">Review system interaction details performed by participants.</p>
+        </div>
+    </div>
+
+    <!-- Search & Filters Panel -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <form method="GET" class="row g-3 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control bg-light border-0" placeholder="Search by email, action (e.g. LOGIN), description or IP..." value="{{ search }}">
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill">Filter</button>
+                    <a href="{% url 'master:logs' %}" class="btn btn-outline-secondary rounded-pill"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0 small text-uppercase">Time</th>
+                        <th class="border-0 small text-uppercase">User</th>
+                        <th class="border-0 small text-uppercase">Action</th>
+                        <th class="border-0 small text-uppercase">IP & Location</th>
+                        <th class="border-0 small text-uppercase">Browser & OS</th>
+                        <th class="border-0 small text-uppercase">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in page_obj %}
+                    <tr>
+                        <td class="small text-muted text-nowrap">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                        <td>
+                            <div class="fw-bold small text-dark">{{ log.actor_username }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-dark rounded-pill px-3 py-1.5 small">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td class="small">
+                            <div>{{ log.ip_address }}</div>
+                            <span class="text-muted small">{{ log.location }}</span>
+                        </td>
+                        <td class="small">
+                            <div>{{ log.browser }} ({{ log.device }})</div>
+                            <span class="text-muted small">{{ log.operating_system }}</span>
+                        </td>
+                        <td class="small text-dark">{{ log.description }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-activity text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">No user activity logs found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">Previous</a></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link bg-dark border-dark text-white">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link text-dark" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

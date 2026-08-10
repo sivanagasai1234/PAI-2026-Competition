@@ -1,0 +1,4 @@
+INFO 2026-08-07 15:01:54,541 email_service Email successfully sent to auditionee@example.com with subject: 'Payment Confirmed! Your Photography Audition 2026 Account is Active'
+INFO 2026-08-07 15:06:48,721 email_service Email successfully sent to auditionee@example.com with subject: 'Payment Confirmed! Your Photography Audition 2026 Account is Active'
+INFO 2026-08-07 15:27:58,771 email_service Email successfully sent to auditionee@example.com with subject: 'Payment Confirmed! Your Photography Audition 2026 Account is Active'
+ERROR 2026-08-07 15:41:17,624 email_service Failed to send email to sivanagasaipamarthi7@gmail.com. Error: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-39085f5c9a5sm4183042a91.15 - gsmtp')

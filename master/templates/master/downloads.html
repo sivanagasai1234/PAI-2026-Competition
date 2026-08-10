@@ -1,0 +1,90 @@
+{% extends "master/base.html" %}
+
+{% block title %}Download Center - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Administrative Download Center</h2>
+            <p class="text-muted mb-0">Export audition records or ZIP bundles of uploaded candidate photographs.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white mb-5">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-light p-3 rounded-4 me-3 text-dark">
+                            <i class="bi bi-download fs-3"></i>
+                        </div>
+                        <div>
+                            <h2 class="h4 fw-bold mb-0">Configure Export Parameters</h2>
+                            <p class="text-muted mb-0 small">Select file format and filters for batch downloads.</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{% url 'master:downloads' %}">
+                        {% csrf_token %}
+
+                        <div class="row g-4 mb-4">
+                            <!-- Export Format -->
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium text-secondary">Export Format</label>
+                                <div class="d-flex gap-3">
+                                    <div
+                                        class="form-check card-stats p-3 flex-grow-1 text-center cursor-pointer position-relative">
+                                        <input class="form-check-input position-absolute top-2 start-2" type="radio"
+                                            name="export_type" id="typeCsv" value="csv" checked>
+                                        <label class="form-check-label d-block text-dark fw-bold mt-2" for="typeCsv">
+                                            <i
+                                                class="bi bi-file-earmark-spreadsheet fs-2 d-block mb-1 text-success"></i>
+                                            CSV Spreadsheet
+                                        </label>
+                                    </div>
+                                    <div
+                                        class="form-check card-stats p-3 flex-grow-1 text-center cursor-pointer position-relative">
+                                        <input class="form-check-input position-absolute top-2 start-2" type="radio"
+                                            name="export_type" id="typeZip" value="zip">
+                                        <label class="form-check-label d-block text-dark fw-bold mt-2" for="typeZip">
+                                            <i class="bi bi-file-earmark-zip fs-2 d-block mb-1 text-warning"></i>
+                                            Photos ZIP Bundle
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Filter by status -->
+                            <div class="col-md-6">
+                                <label for="statusSelect" class="form-label small fw-medium text-secondary">Filter by
+                                    Participant Status</label>
+                                <select class="form-select bg-light border-0 py-3 rounded-3" id="statusSelect"
+                                    name="status">
+                                    <option value="all">All Registrations (excluding deleted)</option>
+                                    <option value="active">Active/Paid Entries Only</option>
+                                    <option value="inactive">Inactive/Unpaid Entries Only</option>
+                                    <option value="deleted">Soft Deleted Profiles Only</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3 mb-4 small">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>Audit Compliance Warning:</strong> All downloads and exports generated through this
+                            center are logged automatically with your IP address and timestamp in the Administrative
+                            Logs.
+                        </div>
+
+                        <div class="d-grid mt-4 pt-2">
+                            <button type="submit" class="btn btn-premium py-3 rounded-pill fw-bold">
+                                <i class="bi bi-download me-2"></i>Start Document Export
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

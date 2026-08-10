@@ -1,0 +1,64 @@
+{% extends "home/base.html" %}
+
+{% block title %}My Activity - {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-8">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-light p-3 rounded-4 me-3 text-dark">
+                        <i class="bi bi-clock-history fs-3"></i>
+                    </div>
+                    <div>
+                        <h2 class="h3 fw-bold mb-0">Activity Log</h2>
+                        <p class="text-muted mb-0 small">A history of recent actions performed on your Contest profile.
+                        </p>
+                    </div>
+                </div>
+
+                {% if logs %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="border-0 small text-uppercase">Time</th>
+                                <th scope="col" class="border-0 small text-uppercase">Action</th>
+                                <th scope="col" class="border-0 small text-uppercase">IP Address</th>
+                                <th scope="col" class="border-0 small text-uppercase">Device</th>
+                                <th scope="col" class="border-0 small text-uppercase">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td class="text-nowrap small text-muted">
+                                    {{ log.timestamp|date:"Y-m-d H:i" }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark rounded-pill px-3 py-2 small">
+                                        {{ log.action }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">{{ log.ip_address }}</td>
+                                <td class="small text-muted">
+                                    <i class="bi bi-laptop me-1"></i> {{ log.device }}
+                                </td>
+                                <td class="small text-dark">{{ log.description }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-info-circle text-muted fs-1 mb-3"></i>
+                    <p class="text-muted">No activity records found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

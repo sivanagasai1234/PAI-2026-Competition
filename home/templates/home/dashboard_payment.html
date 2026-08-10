@@ -1,0 +1,120 @@
+{% extends 'home/base.html' %}
+{% block title %}Complete Registration Payment - PAI Academy{% endblock %}
+
+{% block extra_head %}
+<!-- Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-glass border shadow-lg overflow-hidden" style="border-radius: 24px;">
+                <!-- Header Accent -->
+                <div class="bg-dark text-white p-4 text-center">
+                    <span class="text-uppercase small tracking-wider fw-bold text-white-50"
+                        style="letter-spacing: 0.15em;">Secure Checkout</span>
+                    <h3 class="fw-bold mt-2 mb-0 serif-font">Contest Entry Fee</h3>
+                </div>
+
+                <div class="card-body p-4 p-md-5 text-center">
+                    <div class="mb-4">
+                        <span class="display-4 fw-bold text-dark font-sans">{{ fee_display }}</span>
+                        <span class="fs-4 text-muted fw-semibold">{{ currency }}</span>
+                    </div>
+
+                    <p class="text-secondary mb-4 mx-auto" style="max-width: 400px;">
+                        Hi <strong>{{ user.full_name }}</strong>, please complete your registration fee to activate your
+                        workspace and upload your Contest photographs.
+                    </p>
+
+                    <!-- Live payment button -->
+                    <div class="d-grid gap-2 mb-4">
+                        <button id="rzp-button1" class="btn btn-premium py-3 rounded-pill fw-bold fs-6">
+                            <i class="bi bi-credit-card me-2"></i>Pay Online (Razorpay)
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center text-muted small">
+                        <i class="bi bi-shield-lock-fill me-2"></i>Secure SSL Encrypted Transactions Only
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forms to POST responses back to views with CSRF tokens -->
+
+<!-- Success Form -->
+<form id="razorpay-success-form" method="POST" action="{% url 'home:payment_success' %}" class="no-loader">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+</form>
+
+<!-- Failure Form -->
+<form id="razorpay-failure-form" method="POST" action="{% url 'home:payment_failure' %}" class="no-loader">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_order_id" id="fail_order_id">
+    <input type="hidden" name="razorpay_payment_id" id="fail_payment_id">
+    <input type="hidden" name="failure_reason" id="fail_reason">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live Mode Script Handler
+    document.getElementById('rzp-button1').onclick = function (e) {
+        var options = {
+            "key": "{{ RAZORPAY_KEY }}",
+            "amount": "{{ amount }}",
+            "currency": "{{ currency }}",
+            "name": "PAI Academy",
+            "description": "Registration Entry Fee",
+            "order_id": "{{ razorpay_order_id }}",
+            "handler": function (response) {
+                // Populate forms and submit
+                document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                document.getElementById('razorpay_signature').value = response.razorpay_signature;
+
+                // Show global page loader overlay
+                const loader = document.getElementById("loading-overlay");
+                if (loader) {
+                    loader.style.display = "flex";
+                    loader.style.opacity = 1;
+                }
+                document.getElementById('razorpay-success-form').submit();
+            },
+            "prefill": {
+                "name": "{{ user.full_name }}",
+                "email": "{{ user.email }}",
+                "contact": "{{ user.phone }}"
+            },
+            "theme": {
+                "color": "#111111"
+            }
+        };
+        var rzp1 = new Razorpay(options);
+
+        rzp1.on('payment.failed', function (response) {
+            document.getElementById('fail_order_id').value = "{{ razorpay_order_id }}";
+            document.getElementById('fail_payment_id').value = response.error.metadata.payment_id || '';
+            document.getElementById('fail_reason').value = response.error.description || 'Payment Failed';
+
+            const loader = document.getElementById("loading-overlay");
+            if (loader) {
+                loader.style.display = "flex";
+                loader.style.opacity = 1;
+            }
+            document.getElementById('razorpay-failure-form').submit();
+        });
+
+        rzp1.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}

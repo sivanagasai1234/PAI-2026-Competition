@@ -1,0 +1,71 @@
+{% extends 'home/base.html' %}
+{% block title %}Payment History - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Main Stats Panel -->
+        <div class="col-12">
+            <div class="card card-glass p-4 p-md-5 border shadow-sm">
+                <div class="d-md-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h3 class="fw-bold serif-font mb-1"><i
+                                class="bi bi-credit-card-2-back-fill me-2 text-dark"></i>Payment History</h3>
+                        <p class="text-muted small mb-0">View all your Contest entry fee payments and transaction
+                            status.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-hover align-middle border-light">
+                        <thead class="table-light">
+                            <tr style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                                <th class="py-3 px-4">Receipt ID</th>
+                                <th class="py-3 px-4">Date &amp; Time</th>
+                                <th class="py-3 px-4">Amount</th>
+                                <th class="py-3 px-4 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr style="font-size: 0.95rem;">
+                                <td class="py-3 px-4 fw-medium text-dark">
+                                    rec_{{ user.userid|stringformat:"s"|slice:":8" }}
+                                </td>
+                                <td class="py-3 px-4 text-secondary">
+                                    {{ payment.timestamp|date:"d M Y, h:i A" }}
+                                </td>
+                                <td class="py-3 px-4 fw-bold text-dark">
+                                    {{ payment.paid_amount }} INR
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    {% if payment.status == 'SUCCESS' %}
+                                    <span
+                                        class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-semibold"
+                                        style="font-size: 0.75rem;">
+                                        <i class="bi bi-check-circle-fill me-1"></i> SUCCESS
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 fw-semibold"
+                                        style="font-size: 0.75rem;">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i> FAILED
+                                    </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="bi bi-wallet2 fs-1 d-block mb-3 opacity-50"></i>
+                                    No payment records found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

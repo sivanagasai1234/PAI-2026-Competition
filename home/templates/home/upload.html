@@ -1,0 +1,760 @@
+{% extends 'home/base.html' %}
+{% block title %}Upload Photos - {{ BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .preview-box {
+        position: relative;
+        cursor: pointer;
+        border: 2px dashed #cbd5e1;
+        border-radius: 16px;
+        transition: all 0.25s ease-in-out;
+        background: #f8fafc;
+        overflow: hidden;
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .preview-box:hover {
+        border-color: #6366f1;
+        background: #f1f5f9;
+    }
+
+    .preview-img {
+        width: 100%;
+        height: 100%;
+        max-height: 250px;
+        object-fit: contain;
+        background-color: #f8fafc;
+        border-radius: 14px;
+        display: none;
+    }
+
+    /* Custom image preview modal overlay styling */
+    .preview-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .preview-modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .preview-modal-container {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        max-width: 90%;
+        max-height: 95%;
+        width: 800px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-modal-close-btn {
+        position: absolute;
+        top: -15px;
+        right: -15px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        cursor: pointer;
+        font-size: 1.5rem;
+        transition: all 0.2s;
+        z-index: 10;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .preview-modal-close-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        transform: scale(1.05);
+    }
+
+    .preview-modal-img-wrapper {
+        width: 100%;
+        height: 55vh;
+        overflow: hidden;
+        position: relative;
+        background: #0f172a;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .preview-modal-img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        position: absolute;
+        cursor: grab;
+        transform-origin: center center;
+        transition: transform 0.1s ease-out;
+    }
+
+    .lightbox-toolbar button {
+        transition: all 0.2s ease;
+    }
+
+    .lightbox-toolbar button:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Main Form Panel -->
+        <div class="col-12">
+            <div class="card card-glass p-4 p-md-5 border shadow-sm">
+                <div class="d-md-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h3 class="fw-bold serif-font mb-1"><i class="bi bi-cloud-upload-fill me-2"></i>Contest
+                            Photographs</h3>
+                        <p class="text-muted small mb-0">Upload one or two files to participate in evaluations. Once
+                            submitted, they cannot be edited.</p>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" novalidate id="upload-form" class="no-loader">
+                    {% csrf_token %}
+
+                    <div class="row g-5">
+                        <!-- Photograph One -->
+                        <div class="col-md-6 border-end-md">
+                            <h5 class="fw-bold serif-font mb-3 text-dark"><i
+                                    class="bi bi-1-circle-fill me-2 text-secondary"></i>Photograph One</h5>
+
+                            <label class="w-100 mb-3">
+                                <div class="preview-box">
+                                    <div id="placeholder_one" class="py-4 text-center">
+                                        <i class="bi bi-image fs-1 text-muted d-block mb-2"></i>
+                                        <span class="fw-semibold text-secondary small d-block">Select Contest
+                                            Photo</span>
+                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
+                                    </div>
+                                    <!-- Hidden default file widget styled using JS -->
+                                    <div class="d-none">
+                                        {{ form.image_one }}
+                                    </div>
+                                    <img id="preview_one" class="preview-img" alt="Photo One Preview">
+                                </div>
+                            </label>
+
+                            <!-- Actions: Preview / Cancel -->
+                            <div id="file_info_one" class="mt-2 text-center" style="display: none;">
+                                <div class="d-flex justify-content-center gap-3">
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-primary px-3 py-1 rounded-pill text-decoration-none fw-semibold"
+                                        style="font-size: 0.75rem;" onclick="triggerPreview(1)">
+                                        <i class="bi bi-eye-fill me-1"></i> Preview
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-danger px-3 py-1 rounded-pill text-decoration-none fw-semibold"
+                                        style="font-size: 0.75rem;" onclick="triggerCancel(1)">
+                                        <i class="bi bi-trash3-fill me-1"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Upload Validation Status and Metadata Info Box -->
+                            <div id="metadata_one" class="card border-0 bg-light p-3 rounded-4 mt-3"
+                                style="display: none;">
+                                <h6 class="fw-bold mb-2 small text-dark"><i
+                                        class="bi bi-info-circle-fill me-1 text-primary"></i>Selected Photo
+                                    Specifications</h6>
+                                <ul class="list-unstyled mb-2 small text-secondary">
+                                    <li class="mb-1"><strong>File Size:</strong> <span id="meta_size_one">-</span> <span
+                                            class="badge bg-secondary-subtle text-secondary-emphasis"
+                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span></li>
+                                    <li class="mb-1"><strong>Format:</strong> <span id="meta_format_one">-</span> <span
+                                            class="badge bg-secondary-subtle text-secondary-emphasis"
+                                            style="font-size: 0.65rem;">Req: JPG, JPEG</span></li>
+                                </ul>
+                                <div id="validation_msg_one" class="fw-semibold small mt-2"></div>
+                            </div>
+
+                            <!-- Error Message Display -->
+                            <div id="error_one"
+                                class="text-danger small mt-2 text-center p-2 bg-danger-subtle rounded border border-danger-subtle"
+                                style="display: none; font-size: 0.8rem; font-weight: 600;">
+                            </div>
+
+                            {% if form.image_one.errors %}
+                            <div class="text-danger small mb-3 mt-1 px-2">{{ form.image_one.errors.0 }}</div>
+                            {% endif %}
+
+                            <div class="mb-3 mt-3">
+                                <label for="{{ form.description_one.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Photograph Description <span class="text-danger">*</span></label>
+                                {{ form.description_one }}
+                                <div class="text-muted small mt-1" style="font-size: 0.7rem;">Maximum 50 characters.
+                                    Remaining: <span id="desc_one_count">50</span></div>
+                                {% if form.description_one.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.description_one.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Photograph Two -->
+                        <div class="col-md-6">
+                            <h5 class="fw-bold serif-font mb-3 text-dark"><i
+                                    class="bi bi-2-circle-fill me-2 text-secondary"></i>Photograph Two</h5>
+
+                            <label class="w-100 mb-3">
+                                <div class="preview-box">
+                                    <div id="placeholder_two" class="py-4 text-center">
+                                        <i class="bi bi-image fs-1 text-muted d-block mb-2"></i>
+                                        <span class="fw-semibold text-secondary small d-block">Select Contest
+                                            Photo</span>
+                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
+                                    </div>
+                                    <div class="d-none">
+                                        {{ form.image_two }}
+                                    </div>
+                                    <img id="preview_two" class="preview-img" alt="Photo Two Preview">
+                                </div>
+                            </label>
+
+                            <!-- Actions: Preview / Cancel -->
+                            <div id="file_info_two" class="mt-2 text-center" style="display: none;">
+                                <div class="d-flex justify-content-center gap-3">
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-primary px-3 py-1 rounded-pill text-decoration-none fw-semibold"
+                                        style="font-size: 0.75rem;" onclick="triggerPreview(2)">
+                                        <i class="bi bi-eye-fill me-1"></i> Preview
+                                    </button>
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-danger px-3 py-1 rounded-pill text-decoration-none fw-semibold"
+                                        style="font-size: 0.75rem;" onclick="triggerCancel(2)">
+                                        <i class="bi bi-trash3-fill me-1"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Upload Validation Status and Metadata Info Box -->
+                            <div id="metadata_two" class="card border-0 bg-light p-3 rounded-4 mt-3"
+                                style="display: none;">
+                                <h6 class="fw-bold mb-2 small text-dark"><i
+                                        class="bi bi-info-circle-fill me-1 text-primary"></i>Selected Photo
+                                    Specifications</h6>
+                                <ul class="list-unstyled mb-2 small text-secondary">
+                                    <li class="mb-1"><strong>File Size:</strong> <span id="meta_size_two">-</span> <span
+                                            class="badge bg-secondary-subtle text-secondary-emphasis"
+                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span></li>
+                                    <li class="mb-1"><strong>Format:</strong> <span id="meta_format_two">-</span> <span
+                                            class="badge bg-secondary-subtle text-secondary-emphasis"
+                                            style="font-size: 0.65rem;">Req: JPG, JPEG</span></li>
+                                </ul>
+                                <div id="validation_msg_two" class="fw-semibold small mt-2"></div>
+                            </div>
+
+                            <!-- Error Message Display -->
+                            <div id="error_two"
+                                class="text-danger small mt-2 text-center p-2 bg-danger-subtle rounded border border-danger-subtle"
+                                style="display: none; font-size: 0.8rem; font-weight: 600;">
+                            </div>
+
+                            {% if form.image_two.errors %}
+                            <div class="text-danger small mb-3 mt-1 px-2">{{ form.image_two.errors.0 }}</div>
+                            {% endif %}
+
+                            <div class="mb-3 mt-3">
+                                <label for="{{ form.description_two.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Photograph Description <span class="text-danger">*</span></label>
+                                {{ form.description_two }}
+                                <div class="text-muted small mt-1" style="font-size: 0.7rem;">Maximum 50 characters.
+                                    Remaining: <span id="desc_two_count">50</span></div>
+                                {% if form.description_two.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.description_two.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-top d-flex flex-column flex-sm-row justify-content-end gap-3">
+                        <a href="{% url 'home:dashboard' %}"
+                            class="btn btn-premium-outline px-4 py-2.5 rounded-pill">Cancel</a>
+                        <button type="submit" class="btn btn-premium px-5 py-2.5 rounded-pill" disabled="disabled">
+                            <i class="bi bi-cloud-upload-fill me-1"></i> Submit Portfolio
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal fade" id="uploadConfirmModal" tabindex="-1" aria-labelledby="uploadConfirmModalLabel"
+    aria-hidden="true" style="z-index: 2500;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg" style="background: #ffffff;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold serif-font text-dark" id="uploadConfirmModalLabel">Confirm Submission
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p id="confirmModalText" class="text-secondary mb-0"></p>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4 rounded-pill"
+                    data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-premium px-4 rounded-pill text-white" id="confirmModalSaveBtn"
+                    style="background: #0f172a; border-color: #0f172a;">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Image Preview Lightbox Modal Overlay -->
+<div id="imagePreviewModal" class="preview-modal-overlay" onclick="closePreviewModalOutside(event)">
+    <div class="preview-modal-container">
+        <button type="button" class="preview-modal-close-btn" onclick="closePreviewModal()">&times;</button>
+
+        <!-- Zoom/Pan/Drag Canvas Area -->
+        <div class="preview-modal-img-wrapper">
+            <img id="previewModalImage" src="" class="preview-modal-img" alt="Contest Image Preview">
+        </div>
+
+        <!-- Interactive Controls Toolbar -->
+        <div class="lightbox-toolbar d-flex flex-wrap justify-content-center gap-2 mt-3 p-2 bg-light rounded-4">
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="zoomIn()"><i
+                    class="bi bi-zoom-in me-1"></i> Zoom In</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="zoomOut()"><i
+                    class="bi bi-zoom-out me-1"></i> Zoom Out</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="resetZoom()"><i
+                    class="bi bi-arrow-counterclockwise me-1"></i> Reset Zoom</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="fitToScreen()"><i
+                    class="bi bi-arrows-angle-contract me-1"></i> Fit to Screen</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="actualSize()"><i
+                    class="bi bi-aspect-ratio me-1"></i> Actual Size</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="rotateLeft()"><i
+                    class="bi bi-arrow-left-short me-1"></i> Rotate Left</button>
+            <button type="button" class="btn btn-sm btn-dark px-3 rounded-pill" onclick="rotateRight()"><i
+                    class="bi bi-arrow-right-short me-1"></i> Rotate Right</button>
+            <button type="button" class="btn btn-sm btn-danger px-3 rounded-pill" onclick="cancelFromLightbox()"><i
+                    class="bi bi-trash3-fill me-1"></i> Remove Image</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const minFileSize = parseFloat("{{ min_file_size }}");
+    const maxFileSize = parseFloat("{{ max_file_size }}");
+
+    // Trigger file selection on click of preview-box
+    document.querySelectorAll('.preview-box').forEach(box => {
+        box.addEventListener('click', function (e) {
+            if (e.target.tagName !== 'INPUT') {
+                const fileInput = this.querySelector('input[type="file"]');
+                if (fileInput) {
+                    fileInput.click();
+                }
+            }
+        });
+    });
+
+    function setupFileInput(inputElement, previewImg, placeholderDiv, infoDiv, errorDiv, metadataDiv, metaSizeSpan, metaFormatSpan, validationMsgDiv) {
+        if (!inputElement) return;
+
+        inputElement.addEventListener('change', function () {
+            // Reset previous error
+            errorDiv.textContent = '';
+            errorDiv.style.display = 'none';
+            metadataDiv.style.display = 'none';
+            validationMsgDiv.innerHTML = '';
+
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const sizeMB = file.size / (1024 * 1024);
+
+                // Show metadata panel and populate info
+                metadataDiv.style.display = 'block';
+                const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+                metaFormatSpan.textContent = ext.toUpperCase().replace('.', '');
+                metaSizeSpan.textContent = `${sizeMB.toFixed(2)} MB`;
+
+                // Validation checks list
+                let errors = [];
+
+                // File Size checks
+                if (sizeMB < minFileSize) {
+                    errors.push(`File size must be at least ${minFileSize} MB.`);
+                }
+                if (sizeMB > maxFileSize) {
+                    errors.push(`File size must not exceed ${maxFileSize} MB.`);
+                }
+
+                // Format check
+                if (ext !== '.jpg' && ext !== '.jpeg') {
+                    errors.push("This image format is not supported.");
+                }
+
+                // Load preview
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    // Display results inline
+                    if (errors.length > 0) {
+                        errorDiv.textContent = `❌ ${errors[0]}`;
+                        errorDiv.style.display = 'block';
+
+                        validationMsgDiv.className = "text-danger small mt-2 fw-semibold";
+                        validationMsgDiv.innerHTML = `❌ ${errors[0]}`;
+
+                        // Reset state
+                        inputElement.value = '';
+                        previewImg.removeAttribute('src');
+                        previewImg.style.display = 'none';
+                        placeholderDiv.style.display = 'block';
+                        infoDiv.style.display = 'none';
+                    } else {
+                        // Perfect! Valid image.
+                        errorDiv.textContent = '';
+                        errorDiv.style.display = 'none';
+
+                        validationMsgDiv.className = "text-success small mt-2 fw-semibold";
+                        validationMsgDiv.innerHTML = `✓ Image meets the required file-size limits.`;
+
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        placeholderDiv.style.display = 'none';
+                        infoDiv.style.display = 'block';
+                    }
+                    validateFormState();
+                };
+                reader.onerror = function () {
+                    errors.push("Failed to read selection.");
+                    errorDiv.textContent = `❌ ${errors[0]}`;
+                    errorDiv.style.display = 'block';
+                    validateFormState();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewImg.removeAttribute('src');
+                previewImg.style.display = 'none';
+                placeholderDiv.style.display = 'block';
+                infoDiv.style.display = 'none';
+                validateFormState();
+            }
+        });
+    }
+
+    // Set up file input listeners
+    const inputOne = document.querySelector('input[name="image_one"]');
+    const inputTwo = document.querySelector('input[name="image_two"]');
+
+    setupFileInput(
+        inputOne,
+        document.getElementById('preview_one'),
+        document.getElementById('placeholder_one'),
+        document.getElementById('file_info_one'),
+        document.getElementById('error_one'),
+        document.getElementById('metadata_one'),
+        document.getElementById('meta_size_one'),
+        document.getElementById('meta_format_one'),
+        document.getElementById('validation_msg_one')
+    );
+
+    setupFileInput(
+        inputTwo,
+        document.getElementById('preview_two'),
+        document.getElementById('placeholder_two'),
+        document.getElementById('file_info_two'),
+        document.getElementById('error_two'),
+        document.getElementById('metadata_two'),
+        document.getElementById('meta_size_two'),
+        document.getElementById('meta_format_two'),
+        document.getElementById('validation_msg_two')
+    );
+
+    const descOneInput = document.querySelector('textarea[name="description_one"]');
+    const descTwoInput = document.querySelector('textarea[name="description_two"]');
+
+    if (descOneInput) {
+        descOneInput.addEventListener('input', validateFormState);
+    }
+    if (descTwoInput) {
+        descTwoInput.addEventListener('input', validateFormState);
+    }
+
+    // Dynamic submit button validation
+    function validateFormState() {
+        const fileOne = inputOne.files && inputOne.files[0];
+        const fileTwo = inputTwo.files && inputTwo.files[0];
+
+        const descOneVal = descOneInput ? descOneInput.value.trim() : "";
+        const descTwoVal = descTwoInput ? descTwoInput.value.trim() : "";
+
+        const msgOneEl = document.getElementById('validation_msg_one');
+        const msgTwoEl = document.getElementById('validation_msg_two');
+
+        const msgOne = msgOneEl ? msgOneEl.innerHTML : "";
+        const msgTwo = msgTwoEl ? msgTwoEl.innerHTML : "";
+
+        const submitBtn = document.querySelector('button[type="submit"]');
+
+        const oneValid = fileOne && msgOne.includes('meets the required') && descOneVal !== "";
+        const twoValid = fileTwo ? (msgTwo.includes('meets the required') && descTwoVal !== "") : true;
+
+        if (oneValid && twoValid) {
+            submitBtn.removeAttribute('disabled');
+        } else {
+            submitBtn.setAttribute('disabled', 'disabled');
+        }
+    }
+
+    // Setup Description Limit Remainder character counters
+    function setupDescCounter(textareaElement, countSpan) {
+        if (!textareaElement || !countSpan) return;
+
+        const updateCount = () => {
+            const length = textareaElement.value.length;
+            countSpan.textContent = 50 - length;
+        };
+
+        textareaElement.addEventListener('input', updateCount);
+        updateCount();
+    }
+
+    setupDescCounter(
+        document.querySelector('textarea[name="description_one"]'),
+        document.getElementById('desc_one_count')
+    );
+
+    setupDescCounter(
+        document.querySelector('textarea[name="description_two"]'),
+        document.getElementById('desc_two_count')
+    );
+
+    // Lightbox Modal Interactivity Logic
+    let currentPreviewIndex = null;
+    let zoomLevel = 1;
+    let rotation = 0;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const modalImg = document.getElementById('previewModalImage');
+
+    // Pan/Drag support for mouse
+    modalImg.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        isDragging = true;
+        startX = e.clientX - translateX;
+        startY = e.clientY - translateY;
+        modalImg.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', function (e) {
+        if (!isDragging) return;
+        translateX = e.clientX - startX;
+        translateY = e.clientY - startY;
+        updateTransform();
+    });
+
+    window.addEventListener('mouseup', function () {
+        isDragging = false;
+        modalImg.style.cursor = 'grab';
+    });
+
+    // Pan/Drag support for touch devices
+    modalImg.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX - translateX;
+            startY = e.touches[0].clientY - translateY;
+        }
+    });
+
+    modalImg.addEventListener('touchmove', function (e) {
+        if (!isDragging || e.touches.length !== 1) return;
+        translateX = e.touches[0].clientX - startX;
+        translateY = e.touches[0].clientY - startY;
+        updateTransform();
+    });
+
+    modalImg.addEventListener('touchend', function () {
+        isDragging = false;
+    });
+
+    function updateTransform() {
+        modalImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomLevel}) rotate(${rotation}deg)`;
+    }
+
+    function triggerPreview(index) {
+        currentPreviewIndex = index;
+        const previewImg = document.getElementById(index === 1 ? 'preview_one' : 'preview_two');
+        const modal = document.getElementById('imagePreviewModal');
+        const modalImg = document.getElementById('previewModalImage');
+        if (previewImg && previewImg.getAttribute('src')) {
+            modalImg.setAttribute('src', previewImg.getAttribute('src'));
+            modal.classList.add('show');
+            resetZoom();
+        }
+    }
+
+    function closePreviewModal() {
+        const modal = document.getElementById('imagePreviewModal');
+        modal.classList.remove('show');
+    }
+
+    function closePreviewModalOutside(event) {
+        const modal = document.getElementById('imagePreviewModal');
+        if (event.target === modal) {
+            modal.classList.remove('show');
+        }
+    }
+
+    function zoomIn() {
+        zoomLevel += 0.25;
+        updateTransform();
+    }
+
+    function zoomOut() {
+        zoomLevel = Math.max(0.1, zoomLevel - 0.25);
+        updateTransform();
+    }
+
+    function resetZoom() {
+        zoomLevel = 1;
+        rotation = 0;
+        translateX = 0;
+        translateY = 0;
+        updateTransform();
+    }
+
+    // Fit to Screen matches reset zoom
+    function fitToScreen() {
+        resetZoom();
+    }
+
+    function actualSize() {
+        zoomLevel = 1.0;
+        translateX = 0;
+        translateY = 0;
+        updateTransform();
+    }
+
+    function rotateLeft() {
+        rotation = (rotation - 90) % 360;
+        updateTransform();
+    }
+
+    function rotateRight() {
+        rotation = (rotation + 90) % 360;
+        updateTransform();
+    }
+
+    function triggerCancel(index) {
+        const input = document.querySelector(index === 1 ? 'input[name="image_one"]' : 'input[name="image_two"]');
+        const previewImg = document.getElementById(index === 1 ? 'preview_one' : 'preview_two');
+        const placeholderDiv = document.getElementById(index === 1 ? 'placeholder_one' : 'placeholder_two');
+        const infoDiv = document.getElementById(index === 1 ? 'file_info_one' : 'file_info_two');
+        const errorDiv = document.getElementById(index === 1 ? 'error_one' : 'error_two');
+        const metadataDiv = document.getElementById(index === 1 ? 'metadata_one' : 'metadata_two');
+        const validationMsgDiv = document.getElementById(index === 1 ? 'validation_msg_one' : 'validation_msg_two');
+
+        if (input) {
+            input.value = '';
+        }
+        if (previewImg) {
+            previewImg.removeAttribute('src');
+            previewImg.style.display = 'none';
+        }
+        if (placeholderDiv) {
+            placeholderDiv.style.display = 'block';
+        }
+        if (infoDiv) {
+            infoDiv.style.display = 'none';
+        }
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+            errorDiv.textContent = '';
+        }
+        if (metadataDiv) {
+            metadataDiv.style.display = 'none';
+        }
+        if (validationMsgDiv) {
+            validationMsgDiv.innerHTML = '';
+        }
+        validateFormState();
+    }
+
+    function cancelFromLightbox() {
+        if (currentPreviewIndex) {
+            triggerCancel(currentPreviewIndex);
+            closePreviewModal();
+        }
+    }
+
+    // Confirmation Modal Submission Handler
+    const uploadForm = document.getElementById('upload-form');
+    const confirmModal = new bootstrap.Modal(document.getElementById('uploadConfirmModal'));
+    const confirmModalText = document.getElementById('confirmModalText');
+    const confirmModalSaveBtn = document.getElementById('confirmModalSaveBtn');
+
+    let formShouldSubmit = false;
+
+    uploadForm.addEventListener('submit', function (e) {
+        if (formShouldSubmit) {
+            return;
+        }
+        e.preventDefault();
+
+        const fileOne = inputOne.files && inputOne.files[0];
+        const fileTwo = inputTwo.files && inputTwo.files[0];
+
+        if (fileOne && !fileTwo) {
+            confirmModalText.innerText = "Do you want to add another image? Once saved, you cannot add or change images.";
+            confirmModal.show();
+        } else if (fileOne && fileTwo) {
+            confirmModalText.innerText = "Do you want to submit two images? Once saved, you cannot change them.";
+            confirmModal.show();
+        }
+    });
+
+    confirmModalSaveBtn.addEventListener('click', function () {
+        formShouldSubmit = true;
+        const loader = document.getElementById("loading-overlay");
+        if (loader) {
+            loader.style.display = "flex";
+            loader.style.opacity = 1;
+        }
+        sessionStorage.setItem('tab_session_active', 'true');
+        uploadForm.submit();
+    });
+</script>
+{% endblock %}

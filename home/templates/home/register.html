@@ -1,0 +1,195 @@
+{% extends 'home/base.html' %}
+{% block title %}Register - {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card card-glass border shadow-lg" style="border-radius: 24px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-5">
+                        <i class="bi bi-camera2 fs-1 text-dark"></i>
+                        <h2 class="fw-bold mt-3 mb-1">Create PAI Profile</h2>
+                        <p class="text-muted small">National Photography Competition 2026</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <!-- Full Name -->
+                            <div class="col-12">
+                                <label for="{{ form.full_name.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Full Name</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.full_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Email Address</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+                                <label for="{{ form.phone.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Mobile Number</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.phone.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Door / Flat No -->
+                            <div class="col-md-6">
+                                <label for="{{ form.door_no.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Door / Flat No</label>
+                                {{ form.door_no }}
+                                {% if form.door_no.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.door_no.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Apartment / Lane -->
+                            <div class="col-md-6">
+                                <label for="{{ form.apartment_lane.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Apartment / Lane</label>
+                                {{ form.apartment_lane }}
+                                {% if form.apartment_lane.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.apartment_lane.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- State (Dropdown) -->
+                            <div class="col-md-6">
+                                <label for="{{ form.state.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">State</label>
+                                {{ form.state }}
+                                {% if form.state.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.state.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- City -->
+                            <div class="col-md-6">
+                                <label for="{{ form.city.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">City</label>
+                                {{ form.city }}
+                                {% if form.city.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.city.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Pincode -->
+                            <div class="col-md-12">
+                                <label for="{{ form.pincode.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Pincode</label>
+                                {{ form.pincode }}
+                                {% if form.pincode.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.pincode.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Password -->
+                            <div class="col-12">
+                                <label for="{{ form.password.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Password</label>
+                                <div class="position-relative">
+                                    {{ form.password }}
+                                    <button
+                                        class="btn btn-link text-secondary position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0"
+                                        type="button" id="togglePassword" style="z-index: 10;">
+                                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="text-muted small mt-1 px-2" style="font-size: 0.75rem;"></div>
+                                {% if form.password.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.password.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="col-12">
+                                <label for="{{ form.confirm_password.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Confirm Password</label>
+                                <div class="position-relative">
+                                    {{ form.confirm_password }}
+                                    <button
+                                        class="btn btn-link text-secondary position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0"
+                                        type="button" id="toggleConfirmPassword" style="z-index: 10;">
+                                        <i class="bi bi-eye" id="toggleConfirmPasswordIcon"></i>
+                                    </button>
+                                </div>
+                                {% if form.confirm_password.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.confirm_password.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2">
+                            <button type="submit" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">
+                                Proceed to Contest <i class="bi bi-arrow-right-short fs-5 ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4 text-muted opacity-25">
+
+                    <div class="text-center">
+                        <span class="text-muted small">Already have an active account?</span>
+                        <a href="{% url 'home:login' %}" class="text-dark fw-bold small ms-1 text-decoration-none">Login
+                            Here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if (type === 'password') {
+                togglePasswordIcon.classList.remove('bi-eye-slash');
+                togglePasswordIcon.classList.add('bi-eye');
+            } else {
+                togglePasswordIcon.classList.remove('bi-eye');
+                togglePasswordIcon.classList.add('bi-eye-slash');
+            }
+        });
+    }
+
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const confirmPasswordInput = document.getElementById('{{ form.confirm_password.id_for_label }}');
+    const toggleConfirmPasswordIcon = document.getElementById('toggleConfirmPasswordIcon');
+
+    if (toggleConfirmPassword && confirmPasswordInput) {
+        toggleConfirmPassword.addEventListener('click', function () {
+            const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmPasswordInput.setAttribute('type', type);
+            if (type === 'password') {
+                toggleConfirmPasswordIcon.classList.remove('bi-eye-slash');
+                toggleConfirmPasswordIcon.classList.add('bi-eye');
+            } else {
+                toggleConfirmPasswordIcon.classList.remove('bi-eye');
+                toggleConfirmPasswordIcon.classList.add('bi-eye-slash');
+            }
+        });
+    }
+</script>
+{% endblock %}

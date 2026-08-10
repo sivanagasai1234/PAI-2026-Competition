@@ -1,0 +1,95 @@
+{% extends 'home/base.html' %}
+{% block title %}Login - {{ BRAND_NAME }}{% endblock %}
+
+
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 140px);">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-6 col-lg-5 col-xl-4">
+            <div class="card card-glass border shadow-lg" style="border-radius: 24px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-5">
+                        <i class="bi bi-shield-lock fs-1 text-dark"></i>
+                        <h2 class="fw-bold mt-3 mb-1">Welcome Back</h2>
+                        <p class="text-muted small">Sign in to your Contest workspace</p>
+                    </div>
+
+                    <form method="post" novalidate id="login-form">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}"
+                                class="form-label fw-semibold text-secondary small">Email Address</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="text-danger small mt-1 px-2">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="{{ form.password.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small mb-0">Password</label>
+                                <a href="{% url 'home:forgot_password' %}"
+                                    class="small text-muted text-decoration-none">Forgot Password?</a>
+                            </div>
+                            <div class="position-relative">
+                                {{ form.password }}
+                                <button
+                                    class="btn btn-link text-secondary position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0"
+                                    type="button" id="togglePassword" style="z-index: 10;">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                            <div class="text-danger small mt-1 px-2">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">
+                                Sign In <i class="bi bi-box-arrow-in-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4 text-muted opacity-25">
+
+                    <div class="text-center">
+                        <span class="text-muted small">New to the Contest ?</span>
+                        <a href="{% url 'home:register' %}"
+                            class="text-dark fw-bold small ms-1 text-decoration-none">Register Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('login-form').addEventListener('submit', function () {
+        sessionStorage.setItem('tab_session_active', 'true');
+    });
+
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if (type === 'password') {
+                togglePasswordIcon.classList.remove('bi-eye-slash');
+                togglePasswordIcon.classList.add('bi-eye');
+            } else {
+                togglePasswordIcon.classList.remove('bi-eye');
+                togglePasswordIcon.classList.add('bi-eye-slash');
+            }
+        });
+    }
+</script>
+{% endblock %}

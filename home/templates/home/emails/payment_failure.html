@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed - {{ brand_name }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        .wrapper {
+            width: 100%;
+            padding: 40px 0;
+            background-color: #f8fafc;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            background-color: #dc3545;
+            padding: 30px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .content p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #334155;
+            margin: 0 0 20px 0;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+
+        .details-table th,
+        .details-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        .details-table th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            width: 40%;
+        }
+
+        .details-table td {
+            color: #0f172a;
+        }
+
+        .cta-box {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #dc3545;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .footer {
+            padding: 30px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            background-color: #f1f5f9;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>{{ brand_name }}</h1>
+            </div>
+            <div class="content">
+                <p>Hello {{ user.full_name }},</p>
+                <p>We are writing to inform you that your contest entry fee payment transaction has
+                    <strong>failed</strong> or was declined. Your account remains inactive until the payment is
+                    completed.</p>
+
+                <table class="details-table">
+                    <tr>
+                        <th>Receipt ID</th>
+                        <td>{{ payment.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Order ID</th>
+                        <td>{{ payment.order_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <td>{{ payment.payment_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Amount</th>
+                        <td>{{ payment.amount }} INR</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td><span style="color: #dc3545; font-weight: bold;">FAILED</span></td>
+                    </tr>
+                </table>
+
+                <p>Please try initiating the checkout process again. If amount was deducted from your account, it will
+                    be refunded automatically by your bank within 3-5 business days.</p>
+
+                <div class="cta-box">
+                    <a href="https://127.0.0.1:8000/payment/" class="btn">Retry Payment</a>
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 {{ brand_name }}. All Rights Reserved.
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

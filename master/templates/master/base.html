@@ -1,0 +1,316 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Master Administration{% endblock %}</title>
+    
+    <!-- Google Fonts: Outfit & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- Local Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <!-- Local Bootstrap Icons -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap-icons.min.css' %}">
+    <!-- Shared Custom Style -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .admin-sidebar {
+            width: 280px;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+        }
+        .admin-main {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .admin-nav-link:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .admin-nav-link.active {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+        .admin-nav-link i {
+            font-size: 1.2rem;
+            margin-right: 0.8rem;
+        }
+        .card-stats {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .card-stats:hover {
+            transform: translateY(-2px);
+        }
+        @media (max-width: 991.98px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+            }
+            .admin-sidebar.show {
+                transform: translateX(0);
+            }
+            .admin-main {
+                margin-left: 0;
+                padding-top: 5rem;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    {% if user.is_authenticated and user.is_staff %}
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar d-flex flex-column" id="adminSidebar">
+        <div class="d-flex align-items-center mb-4 pb-2">
+            <i class="bi bi-camera2 fs-3 text-dark me-2"></i>
+            <span class="fw-bold fs-5 text-dark">Master Admin</span>
+        </div>
+        
+        <nav class="flex-grow-1">
+            <a href="{% url 'master:dashboard' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+            <a href="{% url 'master:users' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:users' or request.resolver_match.view_name == 'master:user_detail' %}active{% endif %}">
+                <i class="bi bi-people-fill"></i> Users
+            </a>
+            <a href="{% url 'master:payments' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:payments' %}active{% endif %}">
+                <i class="bi bi-credit-card-fill"></i> Payments
+            </a>
+            <a href="{% url 'master:payment_rates' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:payment_rates' or request.resolver_match.view_name == 'master:payment_rate_edit' %}active{% endif %}">
+                <i class="bi bi-sliders"></i> Payment Rates
+            </a>
+            <a href="{% url 'master:payment_rate_history' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:payment_rate_history' %}active{% endif %}">
+                <i class="bi bi-journal-text"></i> Rate History
+            </a>
+            <a href="{% url 'master:logs' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:logs' %}active{% endif %}">
+                <i class="bi bi-activity"></i> User Logs
+            </a>
+            <a href="{% url 'master:admin_logs' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:admin_logs' %}active{% endif %}">
+                <i class="bi bi-shield-lock-fill"></i> Admin Logs
+            </a>
+            <a href="{% url 'master:downloads' %}" class="admin-nav-link {% if request.resolver_match.view_name == 'master:downloads' %}active{% endif %}">
+                <i class="bi bi-download"></i> Downloads
+            </a>
+        </nav>
+        
+        <div class="border-top pt-3">
+            <div class="d-flex align-items-center mb-3">
+                <div class="avatar bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 38px; height: 38px; font-weight: 600;">
+                    A
+                </div>
+                <div class="overflow-hidden">
+                    <h6 class="mb-0 text-dark small text-truncate">{{ user.full_name }}</h6>
+                    <span class="text-muted small text-truncate d-block">{{ user.email }}</span>
+                </div>
+            </div>
+            <a href="{% url 'master:logout' %}" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="{% if user.is_authenticated and user.is_staff %}admin-main{% endif %}">
+        {% if user.is_authenticated and user.is_staff %}
+        <!-- Mobile Toggle Header -->
+        <header class="d-lg-none bg-white border-bottom fixed-top py-3 px-4 d-flex align-items-center justify-content-between shadow-sm" style="z-index: 999;">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-camera2 fs-4 text-dark me-2"></i>
+                <span class="fw-bold text-dark">Master Admin</span>
+            </div>
+            <button class="btn btn-dark btn-sm rounded-3" type="button" onclick="toggleSidebar()">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+        </header>
+        {% endif %}
+
+        <!-- Alert Notifications -->
+        {% if messages %}
+        <div class="container-fluid px-0 mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Local Bootstrap 5 Bundle JS -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script>
+        (function() {
+            // 1. Fetch tab_session_token JWT from URL or sessionStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            let token = urlParams.get('tab_session_token');
+            const sessionExpired = urlParams.get('session_expired');
+
+            if (sessionExpired) {
+                sessionStorage.removeItem('tab_session_token');
+                urlParams.delete('session_expired');
+                const cleanSearch = urlParams.toString();
+                const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
+                window.history.replaceState(null, '', newUrl);
+                token = null;
+            }
+            
+            if (token) {
+                sessionStorage.setItem('tab_session_token', token);
+                urlParams.delete('tab_session_token');
+                const cleanSearch = urlParams.toString();
+                const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
+                window.history.replaceState(null, '', newUrl);
+            } else {
+                token = sessionStorage.getItem('tab_session_token');
+            }
+
+            // 2. Force redirect if restricted admin page and no session token
+            const isRestrictedAdminView = {% if request.resolver_match.view_name != 'master:login' %}true{% else %}false{% endif %};
+            if (isRestrictedAdminView && !token) {
+                window.location.href = "{% url 'master:login' %}";
+                return;
+            }
+            if (!isRestrictedAdminView && token) {
+                const nextUrl = urlParams.get('next') || "{% url 'master:dashboard' %}";
+                const separator = nextUrl.includes('?') ? '&' : '?';
+                window.location.href = nextUrl + separator + 'tab_session_token=' + token;
+                return;
+            }
+
+            if (token) {
+                // 3. Intercept link clicks to append the token dynamically on navigation
+                document.addEventListener('click', function(e) {
+                    const a = e.target.closest('a');
+                    if (a) {
+                        const href = a.getAttribute('href');
+                        if (href && !href.startsWith('javascript:') && !href.startsWith('#')) {
+                            if (href.includes('/logout/')) {
+                                sessionStorage.clear();
+                                window.location.href = href;
+                                return;
+                            }
+                            try {
+                                const url = new URL(href, window.location.href);
+                                if (url.hostname === window.location.hostname) {
+                                    e.preventDefault();
+                                    url.searchParams.set('tab_session_token', token);
+                                    window.location.href = url.pathname + url.search + url.hash;
+                                }
+                            } catch (err) {
+                                e.preventDefault();
+                                const separator = href.includes('?') ? '&' : '?';
+                                window.location.href = href + separator + 'tab_session_token=' + token;
+                            }
+                        }
+                    }
+                }, true);
+
+                // 4. Inject token into forms on submit
+                document.addEventListener('submit', function(e) {
+                    const form = e.target.closest('form');
+                    if (form) {
+                        // Append token to form action query params
+                        let action = form.getAttribute('action') || '';
+                        try {
+                            const url = new URL(action, window.location.href);
+                            if (url.hostname === window.location.hostname) {
+                                url.searchParams.set('tab_session_token', token);
+                                form.setAttribute('action', url.pathname + url.search + url.hash);
+                            }
+                        } catch (err) {
+                            const separator = action.includes('?') ? '&' : '?';
+                            form.setAttribute('action', action + separator + 'tab_session_token=' + token);
+                        }
+
+                        // Also append as input field fallback
+                        let input = form.querySelector('input[name="tab_session_token"]');
+                        if (!input) {
+                            input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'tab_session_token';
+                            form.appendChild(input);
+                        }
+                        input.value = token;
+                    }
+                }, true);
+
+                // 5. Override prototype submit to handle programmatic form submits
+                HTMLFormElement.prototype.submit = (function(originalSubmit) {
+                    return function() {
+                        const token = sessionStorage.getItem('tab_session_token');
+                        if (token) {
+                            let action = this.getAttribute('action') || '';
+                            try {
+                                const url = new URL(action, window.location.href);
+                                if (url.hostname === window.location.hostname) {
+                                    url.searchParams.set('tab_session_token', token);
+                                    this.setAttribute('action', url.pathname + url.search + url.hash);
+                                }
+                            } catch (err) {
+                                const separator = action.includes('?') ? '&' : '?';
+                                this.setAttribute('action', action + separator + 'tab_session_token=' + token);
+                            }
+
+                            let input = this.querySelector('input[name="tab_session_token"]');
+                            if (!input) {
+                                input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = 'tab_session_token';
+                                this.appendChild(input);
+                            }
+                            input.value = token;
+                        }
+                        originalSubmit.apply(this, arguments);
+                    };
+                })(HTMLFormElement.prototype.submit);
+            }
+        })();
+
+        // Sidebar toggle handler
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('show');
+            }
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

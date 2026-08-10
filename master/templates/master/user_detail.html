@@ -1,0 +1,307 @@
+{% extends "master/base.html" %}
+
+{% block title %}User Detail: {{ target_user.full_name }} - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Back Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <a href="{% url 'master:users' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to User Directory
+        </a>
+
+        <!-- Searchable Bootstrap Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-dark btn-sm dropdown-toggle rounded-pill px-3" type="button" id="userSwitchDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                {{ target_user.full_name }} ({{ target_user.pid }})
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end p-2 shadow-lg border" aria-labelledby="userSwitchDropdown" style="min-width: 260px; max-height: 350px; overflow-y: auto; border-radius: 12px;">
+                <li class="px-1 py-1">
+                    <input type="text" class="form-control form-control-sm rounded-pill px-3" placeholder="Search user..." onkeyup="
+                        const q = this.value.toLowerCase();
+                        const items = this.closest('.dropdown-menu').querySelectorAll('.dropdown-user-item');
+                        items.forEach(item => {
+                            const txt = item.textContent.toLowerCase();
+                            if (txt.includes(q)) {
+                                item.closest('li').style.display = '';
+                            } else {
+                                item.closest('li').style.display = 'none';
+                            }
+                        });
+                    }">
+                </li>
+                <li><hr class="dropdown-divider my-1.5"></li>
+                {% for u in all_users %}
+                <li>
+                    <a class="dropdown-item dropdown-user-item small rounded-pill py-1.5 px-3 {% if u.userid == target_user.userid %}active bg-dark text-white{% endif %}" href="{% url 'master:user_detail' u.userid %}">
+                        {{ u.full_name }} ({{ u.pid }})
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Detail Header -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="d-md-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <div class="avatar bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-4"
+                    style="width: 70px; height: 70px; font-weight: 700; font-size: 2rem;">
+                    {{ target_user.full_name|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h2 class="h3 fw-bold mb-1">{{ target_user.full_name }}</h2>
+                    <p class="text-muted mb-0 small">{{ target_user.email }} | PID: #{{ target_user.pid }}</p>
+                </div>
+            </div>
+
+            <div class="mt-3 mt-md-0 d-flex gap-2">
+                {% if target_user.is_deleted %}
+                <span class="badge bg-danger rounded-pill px-4 py-2 fs-6">Soft Deleted</span>
+                {% else %}
+                {% if target_user.statuscode == 1 %}
+                <a href="{% url 'master:user_deactivate' target_user.userid %}"
+                    class="btn btn-warning rounded-pill px-4 btn-sm fw-medium">
+                    <i class="bi bi-slash-circle me-1"></i> Deactivate
+                </a>
+                {% else %}
+                <a href="{% url 'master:user_activate' target_user.userid %}"
+                    class="btn btn-success rounded-pill px-4 btn-sm fw-medium">
+                    <i class="bi bi-check-circle-fill me-1"></i> Activate
+                </a>
+                {% endif %}
+
+                <button type="button" class="btn btn-danger rounded-pill px-4 btn-sm fw-medium" data-bs-toggle="modal"
+                    data-bs-target="#deleteModal">
+                    <i class="bi bi-trash-fill me-1"></i> Delete User
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats cards row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card-stats p-4">
+                <div class="text-muted small fw-medium mb-1">Account Status</div>
+                <h4
+                    class="fw-bold mb-0 {% if target_user.statuscode == 1 %}text-success{% else %}text-warning{% endif %}">
+                    {% if target_user.is_deleted %}Soft Deleted{% elif target_user.statuscode == 1 %}Active{% else %}Inactive{% endif %}
+                </h4>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card-stats p-4">
+                <div class="text-muted small fw-medium mb-1">Total Photos</div>
+                <h4 class="fw-bold mb-0">{{ images.count }} Images</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card-stats p-4">
+                <div class="text-muted small fw-medium mb-1">Paid Entry Fees</div>
+                <h4 class="fw-bold mb-0">₹{{ total_payments|floatformat:2 }}</h4>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card-stats p-4">
+                <div class="text-muted small fw-medium mb-1">Account Age</div>
+                <h4 class="fw-bold mb-0">{{ account_age }} Days</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info columns -->
+    <div class="row g-4 mb-4">
+        <!-- Personal and Registration Details -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h4 class="h5 fw-bold mb-3"><i class="bi bi-person-fill text-muted me-1"></i> Profile Details</h4>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Phone:</span>
+                        <span class="fw-medium">{{ target_user.phone }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">City:</span>
+                        <span class="fw-medium">{{ target_user.city }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">State:</span>
+                        <span class="fw-medium">{{ target_user.state }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Pincode:</span>
+                        <span class="fw-medium">{{ target_user.pincode }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Joined On:</span>
+                        <span class="fw-medium">{{ target_user.created_at|date:"Y-m-d H:i" }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Last Login:</span>
+                        <span class="fw-medium">{{ target_user.last_login|date:"Y-m-d H:i"|default:"Never" }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex flex-column border-0">
+                        <span class="text-muted mb-1">Address:</span>
+                        <span class="fw-medium text-dark">{{ target_user.address }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Audition Image Gallery Previews -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h4 class="h5 fw-bold mb-0"><i class="bi bi-images text-muted me-1"></i> Uploaded Audition Photos
+                    </h4>
+                    {% if images %}
+                    <a href="{% url 'master:download_user_images' target_user.userid %}"
+                        class="btn btn-dark btn-sm rounded-pill px-3">
+                        <i class="bi bi-download me-1"></i> Download Both (ZIP)
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if images %}
+                <div class="row g-3">
+                    {% for img in images %}
+                    <div class="col-md-6">
+                        <div class="border rounded-4 overflow-hidden bg-light position-relative">
+                            <a href="/media/{{ img.image_path }}" target="_blank" title="Click to view full size">
+                                <img src="/media/{{ img.image_path }}" class="img-fluid w-100 image-zoom"
+                                    style="object-fit: cover; height: 220px; transition: transform .3s ease;"
+                                    alt="Image Preview" loading="lazy">
+                            </a>
+                            <div class="p-3 bg-white border-top">
+                                <div class="fw-bold small text-truncate text-dark"><i
+                                        class="bi bi-file-earmark-image me-1 text-muted"></i>{{ img.image_name }}</div>
+                                <div class="text-muted small mt-1"><i
+                                        class="bi bi-calendar-event me-1 text-muted"></i>Uploaded On: {{ img.created_at|date:"Y-m-d" }}</div>
+                                <div class="text-secondary small mt-2 p-2 bg-light rounded"
+                                    style="word-wrap: break-word;"><strong class="text-dark">Description:</strong> {{ img.description|default:"No description provided" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-images text-muted fs-1 mb-3"></i>
+                    <p class="text-secondary mb-0">No photos uploaded yet for this registration.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments & Activities lists -->
+    <div class="row g-4">
+        <!-- Payments Logs -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h4 class="h5 fw-bold mb-3"><i class="bi bi-credit-card-fill text-muted me-1"></i> Transaction Log</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0 small">Amount</th>
+                                <th class="border-0 small">Status</th>
+                                <th class="border-0 small">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in payments %}
+                            <tr>
+                                <td class="small fw-bold">₹{{ p.paid_amount }}</td>
+                                <td>
+                                    <span class="badge rounded-pill px-2 py-1 small
+                                        {% if p.status == 'SUCCESS' %}bg-success-subtle text-success
+                                        {% else %}bg-danger-subtle text-danger{% endif %}">
+                                        {{ p.status }}
+                                    </span>
+                                </td>
+                                <td class="small text-muted">{{ p.timestamp|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4 small">No payments made.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Audit Activities -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h4 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-muted me-1"></i> Participant Audit Trail
+                </h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0 small">Time</th>
+                                <th class="border-0 small">Action</th>
+                                <th class="border-0 small">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in activities %}
+                            <tr>
+                                <td class="small text-muted text-nowrap">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+                                <td><span class="badge bg-dark rounded-pill px-2 py-1 small">{{ log.action }}</span>
+                                </td>
+                                <td class="small text-truncate" style="max-width: 150px;">{{ log.description }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4 small">No activity logs recorded.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deletion Modal Dialog -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <form method="POST" action="{% url 'master:user_delete' target_user.userid %}">
+                {% csrf_token %}
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="deleteModalLabel">Soft-Delete User Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="text-secondary small mb-4">
+                        You are about to soft-delete <strong>{{ target_user.full_name }}</strong>'s profile. This keeps
+                        payment and audit logs intact for compliance purposes while deactivating account login access.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="deleteReason" class="form-label small fw-medium text-secondary">Reason for
+                            Deletion</label>
+                        <textarea class="form-control rounded-3" id="deleteReason" name="reason" rows="3"
+                            placeholder="Please type a reason for this audit change..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-premium-outline px-4 rounded-pill"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">Confirm Deletion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,178 @@
+from django import forms
+from django.core.exceptions import ValidationError
+from home.models import User, State
+from home.utils import validate_phone_number, validate_strong_password, validate_audition_image
+
+class RegistrationForm(forms.ModelForm):
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control rounded-pill',
+            'placeholder': 'Password (min 6 characters)',
+        }),
+        validators=[validate_strong_password],
+        help_text="Password must be at least 6 characters."
+    )
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control rounded-pill',
+            'placeholder': 'Confirm your password',
+        })
+    )
+    door_no = forms.CharField(
+        max_length=100,
+        widget=forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Door / Flat No'})
+    )
+    apartment_lane = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Apartment / Lane'})
+    )
+    state = forms.ModelChoiceField(
+        queryset=State.objects.all(),
+        empty_label="Select State",
+        widget=forms.Select(attrs={'class': 'form-select rounded-pill'})
+    )
+
+    class Meta:
+        model = User
+        fields = ['full_name', 'email', 'phone', 'city', 'pincode']
+        widgets = {
+            'full_name': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Full Name'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Email Address'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Phone Number (e.g. +919876543210)'}),
+            'city': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'City'}),
+            'pincode': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Pincode'}),
+        }
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email').strip().lower()
+        if User.objects.filter(email=email).exists():
+            raise ValidationError("A user with this email address already exists.")
+        return email
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get('phone').strip()
+        validate_phone_number(phone)
+        if User.objects.filter(phone=phone).exists():
+            raise ValidationError("A user with this phone number already exists.")
+        return phone
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if password and confirm_password and password != confirm_password:
+            self.add_error('confirm_password', "Passwords do not match.")
+        
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        door = self.cleaned_data.get('door_no', '').strip()
+        lane = self.cleaned_data.get('apartment_lane', '').strip()
+        state_obj = self.cleaned_data.get('state')
+        state_name = state_obj.name if state_obj else ''
+        city = self.cleaned_data.get('city', '').strip()
+        pincode = self.cleaned_data.get('pincode', '').strip()
+
+        user.state = state_name
+
+        address_parts = [door, lane, state_name, city, pincode]
+        filtered_parts = [p for p in address_parts if p]
+        user.address = ", ".join(filtered_parts)
+
+        if commit:
+            user.save()
+        return user
+
+
+class LoginForm(forms.Form):
+    email = forms.CharField(
+        widget=forms.TextInput(attrs={
+            'class': 'form-control rounded-pill',
+            'placeholder': 'Email Address or Username',
+        })
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control rounded-pill',
+            'placeholder': 'Password',
+        })
+    )
+
+    def clean_password(self):
+        password = self.cleaned_data.get('password')
+        if len(password) < 6:
+            raise ValidationError("Password must be at least 6 characters.")
+        return password
+
+
+class GalleryUploadForm(forms.Form):
+    image_one = forms.ImageField(
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-control rounded-3',
+            'accept': 'image/jpeg'
+        })
+    )
+    description_one = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'form-control rounded-3',
+            'rows': 3,
+            'maxlength': '50',
+            'placeholder': 'Enter description for image one (max 50 chars)...'
+        })
+    )
+    image_two = forms.ImageField(
+        widget=forms.ClearableFileInput(attrs={
+            'class': 'form-control rounded-3',
+            'accept': 'image/jpeg'
+        }),
+        required=False
+    )
+    description_two = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'class': 'form-control rounded-3',
+            'rows': 3,
+            'maxlength': '50',
+            'placeholder': 'Enter description for image two (max 50 chars)...'
+        }),
+        required=False
+    )
+
+    def clean_image_one(self):
+        img = self.cleaned_data.get('image_one')
+        if not img:
+            raise forms.ValidationError("First image is required.")
+        validate_audition_image(img)
+        return img
+
+    def clean_image_two(self):
+        img = self.cleaned_data.get('image_two')
+        if img:
+            validate_audition_image(img)
+        return img
+
+    def clean_description_one(self):
+        desc = self.cleaned_data.get('description_one', '').strip()
+        if not desc:
+            raise forms.ValidationError("Description for first image is required.")
+        if len(desc) > 50:
+            raise forms.ValidationError("Description must not exceed 50 characters.")
+        return desc
+
+    def clean_description_two(self):
+        desc = self.cleaned_data.get('description_two', '').strip()
+        if desc and len(desc) > 50:
+            raise forms.ValidationError("Description must not exceed 50 characters.")
+        return desc
+
+    def clean(self):
+        cleaned_data = super().clean()
+        img2 = cleaned_data.get('image_two')
+        desc2 = cleaned_data.get('description_two', '').strip()
+
+        if img2 and not desc2:
+            self.add_error('description_two', "Description for second image is required when uploading two images.")
+        if desc2 and not img2:
+            self.add_error('image_two', "Second image is required when providing its description.")
+        return cleaned_data

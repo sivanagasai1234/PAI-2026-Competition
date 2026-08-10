@@ -1,0 +1,186 @@
+{% extends 'home/base.html' %}
+{% block title %}Dashboard - PAI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid pt-0 pb-4">
+    <!-- Greeting Bar -->
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="serif-font display-6 fw-bold mb-1">Hello, {{ user.full_name }}</h1>
+            <p class="text-muted mb-0">Welcome to your Contest control panel.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-dark rounded-pill px-3 py-2 small">Participant ID: #{{ user.pid }}</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Stats Panel -->
+        <div class="col-12">
+            <div class="row g-4">
+                <!-- Audition Countdown Card (Only displayed if NOT yet submitted) -->
+                {% if event and not has_uploaded %}
+                <div class="col-12 mb-2">
+                    <div class="card border-0 text-white shadow-lg overflow-hidden position-relative animate-fade-in"
+                        style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px;">
+                        <!-- Glowing absolute background elements for premium feel -->
+                        <div class="position-absolute"
+                            style="width: 150px; height: 150px; background: rgba(51, 153, 204, 0.1); filter: blur(50px); top: -30px; right: -30px; border-radius: 50%;">
+                        </div>
+
+                        <div class="card-body p-3 px-md-4 py-md-3 d-md-flex align-items-center justify-content-between position-relative"
+                            style="z-index: 2;">
+                            <div class="mb-3 mb-md-0 text-center text-md-start">
+                                <span
+                                    class="badge bg-danger rounded-pill px-2.5 py-1 mb-1 text-uppercase tracking-wider fw-bold"
+                                    style="font-size: 0.65rem; letter-spacing: 0.1em;">Time Remaining</span>
+                                <h3 class="serif-font fw-bold mb-0" style="font-size: 1.35rem;">Contest Ends In</h3>
+                                <p class="text-light opacity-75 small mb-0" style="font-size: 0.8rem;">Submission
+                                    closes: {{ event.end_date|date:"d M Y, h:i A" }}</p>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-center" id="countdown-wrapper">
+                                <div class="text-center bg-white bg-opacity-10 rounded-3 px-2.5 py-2"
+                                    style="min-width: 65px;">
+                                    <div class="fs-4 fw-bold" id="cd-days">00</div>
+                                    <div class="text-uppercase tracking-wider opacity-75"
+                                        style="font-size: 0.55rem; font-weight: 600; letter-spacing: 0.05em;">Days</div>
+                                </div>
+                                <div class="text-center bg-white bg-opacity-10 rounded-3 px-2.5 py-2"
+                                    style="min-width: 65px;">
+                                    <div class="fs-4 fw-bold" id="cd-hours">00</div>
+                                    <div class="text-uppercase tracking-wider opacity-75"
+                                        style="font-size: 0.55rem; font-weight: 600; letter-spacing: 0.05em;">Hours
+                                    </div>
+                                </div>
+                                <div class="text-center bg-white bg-opacity-10 rounded-3 px-2.5 py-2"
+                                    style="min-width: 65px;">
+                                    <div class="fs-4 fw-bold" id="cd-minutes">00</div>
+                                    <div class="text-uppercase tracking-wider opacity-75"
+                                        style="font-size: 0.55rem; font-weight: 600; letter-spacing: 0.05em;">Mins</div>
+                                </div>
+                                <div class="text-center bg-white bg-opacity-10 border border-danger border-opacity-40 rounded-3 px-2.5 py-2"
+                                    style="min-width: 65px;">
+                                    <div class="fs-4 fw-bold text-danger" id="cd-seconds">00</div>
+                                    <div class="text-uppercase tracking-wider text-danger"
+                                        style="font-size: 0.55rem; font-weight: 700; letter-spacing: 0.05em;">Secs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Payment Status Card -->
+                <div class="col-md-6">
+                    <div class="card card-glass p-4 border h-100 shadow-sm">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success-subtle text-success p-3 rounded-circle me-3">
+                                <i class="bi bi-credit-card-2-back-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1 small fw-bold text-uppercase">Payment Status</h6>
+                                <span
+                                    class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-semibold">SUCCESS</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0 mt-2">
+                            Contest entry fee verified. Your payment is complete.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Registration Status Card -->
+                <div class="col-md-6">
+                    <div class="card card-glass p-4 border h-100 shadow-sm">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-dark text-white p-3 rounded-circle me-3">
+                                <i class="bi bi-patch-check-fill fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1 small fw-bold text-uppercase">Registration Status</h6>
+                                <span class="badge bg-dark rounded-pill px-3 py-2 fw-semibold">ACTIVE</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0 mt-2">
+                            Registration verified. Your email is authenticated and your profile is active.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Upload Gallery Status Card (Wide) -->
+                <div class="col-12 mt-4">
+                    <div class="card card-glass p-4 p-md-5 border shadow-sm">
+                        <div class="row align-items-center">
+                            <div class="col-md-8 text-center text-md-start mb-4 mb-md-0">
+                                <h3 class="fw-bold serif-font mb-2">Contest Media Submission</h3>
+                                <p class="text-secondary mb-0">
+                                    One or two high-resolution images are required to participate. Ensure files are
+                                    optimized to fit utility limits.
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-center text-md-end">
+                                {% if has_uploaded %}
+                                <div class="mb-3 text-success">
+                                    <i class="bi bi-check-all fs-1"></i>
+                                    <div class="fw-bold mt-1">Photos Uploaded Successfully</div>
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <a href="{% url 'home:images' %}" class="btn btn-premium w-100">
+                                        <i class="bi bi-eye-fill me-1"></i> View Submissions
+                                    </a>
+                                </div>
+                                {% else %}
+                                <div class="mb-3 text-warning">
+                                    <i class="bi bi-cloud-arrow-up fs-1"></i>
+                                    <div class="fw-bold mt-1 text-uppercase small">Upload Required</div>
+                                </div>
+                                <a href="{% url 'home:upload' %}" class="btn btn-premium w-100">
+                                    <i class="bi bi-cloud-upload-fill me-1"></i> Upload Photos
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if event %}
+<script>
+    (function () {
+        // Parse Django formatted event date string or use direct ISO conversion format compatibility
+        // Django's default datetime presentation: "YYYY-MM-DD HH:MM:SS" (in UTC)
+        const dateStr = "{{ event.end_date|date:'Y-m-d H:i:s' }}".replace(/-/g, "/");
+        const endTime = new Date(dateStr).getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = endTime - now;
+
+            if (distance < 0) {
+                document.getElementById("countdown-wrapper").innerHTML = "<div class='badge bg-danger rounded-pill px-4 py-2.5 fw-bold'>CONTEST CLOSED</div>";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("cd-days").textContent = String(days).padStart(2, '0');
+            document.getElementById("cd-hours").textContent = String(hours).padStart(2, '0');
+            document.getElementById("cd-minutes").textContent = String(minutes).padStart(2, '0');
+            document.getElementById("cd-seconds").textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    })();
+</script>
+{% endif %}
+{% endblock %}

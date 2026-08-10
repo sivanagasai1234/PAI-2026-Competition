@@ -1,0 +1,220 @@
+/* Photography Audition 2026 - Premium Stylesheet */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+    --primary-color: #0b0c10;
+    --secondary-color: #1f2833;
+    --light-accent: #f4f6f9;
+    --white: #ffffff;
+    --gray-light: #e2e8f0;
+    --gray-medium: #64748b;
+    --gradient-primary: linear-gradient(135deg, #111111 0%, #333333 100%);
+    --gradient-accent: linear-gradient(135deg, #0b0c10 0%, #1f2833 100%);
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.04);
+    --shadow-premium: 0 20px 40px rgba(0, 0, 0, 0.08);
+    --border-radius-pill: 50px;
+    --border-radius-card: 20px;
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: #fcfcfd;
+    color: var(--secondary-color);
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-font {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.serif-font {
+    font-family: 'Playfair Display', serif;
+}
+
+/* Sticky Premium Navbar */
+.navbar-premium {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: var(--transition-smooth);
+}
+
+.navbar-premium .navbar-brand {
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Gradient Buttons */
+.btn-premium {
+    background: var(--gradient-primary);
+    color: var(--white) !important;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: var(--border-radius-pill);
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: var(--transition-smooth);
+}
+
+.btn-premium:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+    background: linear-gradient(135deg, #222222 0%, #555555 100%);
+}
+
+.btn-premium-outline {
+    background: transparent;
+    color: var(--primary-color) !important;
+    border: 2px solid var(--primary-color);
+    padding: 0.7rem 2rem;
+    border-radius: var(--border-radius-pill);
+    font-weight: 600;
+    transition: var(--transition-smooth);
+}
+
+.btn-premium-outline:hover {
+    background: var(--primary-color);
+    color: var(--white) !important;
+    transform: translateY(-2px);
+}
+
+/* Glassmorphism Cards */
+.card-glass {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--border-radius-card);
+    box-shadow: var(--shadow-soft);
+    transition: var(--transition-smooth);
+}
+
+.card-glass:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-premium);
+}
+
+/* Forms styling */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(11, 12, 16, 0.08);
+}
+
+/* Hero Section */
+.hero-banner {
+    position: relative;
+    background: radial-gradient(circle at top right, rgba(240, 240, 240, 0.5) 0%, rgba(255, 255, 255, 1) 70%);
+    padding: 120px 0 80px 0;
+}
+
+/* Image Upload Preview Box */
+.preview-box {
+    border: 2px dashed var(--gray-light);
+    border-radius: var(--border-radius-card);
+    padding: 30px;
+    text-align: center;
+    background: #fbfbfb;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.preview-box:hover {
+    border-color: var(--primary-color);
+    background: #fdfdfd;
+}
+
+.preview-img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: none;
+    margin-top: 15px;
+    border: 1px solid var(--gray-light);
+}
+
+/* Animated Progress Bars */
+.progress-premium {
+    height: 8px;
+    border-radius: 10px;
+    background-color: var(--gray-light);
+    overflow: hidden;
+}
+
+.progress-bar-premium {
+    background: var(--gradient-primary);
+    border-radius: 10px;
+    transition: width 0.8s ease-in-out;
+}
+
+/* Custom Alert Banner */
+.alert-premium {
+    background: rgba(255, 255, 255, 0.95);
+    border-left: 5px solid var(--primary-color);
+    border-radius: 8px;
+    box-shadow: var(--shadow-soft);
+    color: var(--secondary-color);
+}
+
+/* Loading Spinner Overlay */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+    transition: opacity 0.3s ease;
+}
+
+.spinner-premium {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(0, 0, 0, 0.05);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Dashboard Sidebar / Navigation cards */
+.dashboard-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: var(--secondary-color);
+    text-decoration: none;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-weight: 500;
+    transition: var(--transition-smooth);
+}
+
+.dashboard-link:hover, .dashboard-link.active {
+    background: var(--primary-color);
+    color: var(--white) !important;
+}
+
+.dashboard-link i {
+    font-size: 1.25rem;
+    margin-right: 12px;
+}
