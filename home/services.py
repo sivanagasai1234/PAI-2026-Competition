@@ -105,14 +105,29 @@ class EmailService:
     def send_image_upload_email(cls, user):
         images = UploadedImage.objects.filter(user=user, status=1)
         attachments = []
+        images_data = []
         for img in images:
             if img.image_path:
                 img_path = os.path.join(settings.MEDIA_ROOT, img.image_path)
                 attachments.append(img_path)
+                
+                url = ImageStorageService.get_image_url(img.image_path)
+                if url.startswith('/'):
+                    url = f"http://127.0.0.1:8000{url}"
+                
+                images_data.append({
+                    'name': img.image_name,
+                    'url': url,
+                    'description': img.description
+                })
         return cls.send_html_email(
             "Images Uploaded Successfully - PAI Academy",
             "home/emails/image_upload.html",
-            {'user': user, 'brand_name': "PAI Academy"},
+            {
+                'user': user,
+                'brand_name': "PAI Academy",
+                'images_data': images_data
+            },
             user.email,
             attachments=attachments
         )

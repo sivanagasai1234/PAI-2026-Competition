@@ -52,6 +52,8 @@ class HomeTestCase(TestCase):
             'confirm_password': 'Password@123',
             'door_no': '123',
             'apartment_lane': 'Test Lane',
+            'location': 'Test Location',
+            'honours': 'FIIPC, ARPS, AFIP',
             'state': self.state_obj.id,
             'city': 'Delhi',
             'pincode': '110001'
@@ -78,6 +80,8 @@ class HomeTestCase(TestCase):
             'confirm_password': 'Password@123',
             'door_no': '123',
             'apartment_lane': 'Test Lane',
+            'location': 'Test Location',
+            'honours': 'FIIPC, ARPS, AFIP',
             'state': self.state_obj.id,
             'city': 'Delhi',
             'pincode': '110001'
@@ -106,3 +110,65 @@ class HomeTestCase(TestCase):
         from home.utils import validate_audition_image
         validate_audition_image(img_file)
         self.assertTrue(True)
+
+    def test_registration_phone_uniqueness_statuscode(self):
+        from home.forms import RegistrationForm
+        # Inactive user phone (statuscode = 0) can be reused
+        self.user.statuscode = 0
+        self.user.save()
+        
+        form = RegistrationForm(data={
+            'full_name': 'New Candidate',
+            'email': 'newcandidate@example.com',
+            'phone': '9999999999', # Same as self.user
+            'password': 'Password@123',
+            'confirm_password': 'Password@123',
+            'door_no': '123',
+            'apartment_lane': 'Test Lane',
+            'location': 'Test Location',
+            'honours': 'FIIPC, ARPS, AFIP',
+            'state': self.state_obj.id,
+            'city': 'Delhi',
+            'pincode': '110001'
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+
+        # Active user phone (statuscode = 1) cannot be reused
+        self.user.statuscode = 1
+        self.user.save()
+        
+        form2 = RegistrationForm(data={
+            'full_name': 'New Candidate',
+            'email': 'newcandidate2@example.com',
+            'phone': '9999999999', # Same as self.user
+            'password': 'Password@123',
+            'confirm_password': 'Password@123',
+            'door_no': '123',
+            'apartment_lane': 'Test Lane',
+            'location': 'Test Location',
+            'honours': 'FIIPC, ARPS, AFIP',
+            'state': self.state_obj.id,
+            'city': 'Delhi',
+            'pincode': '110001'
+        })
+        self.assertFalse(form2.is_valid())
+        self.assertIn('User already exist with this same 9999999999', form2.errors['phone'][0])
+
+    def test_post_event_login_and_upload(self):
+        from django.utils import timezone
+        from home.models import EventDuration
+        
+        # End the event
+        event = EventDuration.objects.order_by("-event_id").first()
+        if event:
+            event.start_date = timezone.now() - timezone.timedelta(days=2)
+            event.end_date = timezone.now() - timezone.timedelta(days=1)
+            event.save()
+
+        # Try to login - should succeed
+        self.client.login(username='testuser@example.com', password='Password@123')
+        
+        # Try to access upload page - should redirect with "Event is closed, you can't upload"
+        response = self.client.get(reverse('home:upload'), follow=True)
+        messages = list(response.context['messages'])
+        self.assertTrue(any(m.message == "Event is closed, you can't upload" for m in messages))

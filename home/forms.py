@@ -26,6 +26,20 @@ class RegistrationForm(forms.ModelForm):
         max_length=255,
         widget=forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Apartment / Lane'})
     )
+    honours = forms.CharField(
+        max_length=255,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control rounded-pill',
+            'placeholder': 'Honours (separated by commas, e.g. FIIPC, ARPS, AFIP)',
+        })
+    )
+    location = forms.CharField(
+        max_length=255,
+        required=True,
+        error_messages={'required': 'Location field is required.'},
+        widget=forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Location'})
+    )
     state = forms.ModelChoiceField(
         queryset=State.objects.all(),
         empty_label="Select State",
@@ -34,7 +48,7 @@ class RegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ['full_name', 'email', 'phone', 'city', 'pincode']
+        fields = ['full_name', 'honours', 'email', 'phone', 'city', 'pincode']
         widgets = {
             'full_name': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Full Name'}),
             'email': forms.EmailInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Email Address'}),
@@ -43,20 +57,29 @@ class RegistrationForm(forms.ModelForm):
             'pincode': forms.TextInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Pincode'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from home.models import Utilities
+        util = Utilities.objects.order_by("-id").first()
+        limit = util.max_honours if util else 3
+        number_words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten'}
+        limit_word = number_words.get(limit, str(limit))
+        self.fields['honours'].widget.attrs['placeholder'] = f"Please enter {limit_word} honours (separated by commas, e.g. FIIPC, ARPS, AFIP)"
+
     def clean_email(self):
         email = self.cleaned_data.get('email').strip().lower()
         if '@' not in email or '.' not in email:
             raise ValidationError("Please enter a valid email address.")
-        if User.objects.filter(email=email).exists():
-            raise ValidationError("A user with this email address already exists.")
+        if User.objects.filter(email=email, statuscode=1).exists():
+            raise ValidationError(f"User already exist with this same {email}")
         return email
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone').strip()
         if not phone.isdigit() or len(phone) != 10:
             raise ValidationError("Mobile number must be exactly 10 digits.")
-        if User.objects.filter(phone=phone).exists():
-            raise ValidationError("A user with this phone number already exists.")
+        if User.objects.filter(phone=phone, statuscode=1).exists():
+            raise ValidationError(f"User already exist with this same {phone}")
         return phone
 
     def clean_pincode(self):
@@ -64,6 +87,23 @@ class RegistrationForm(forms.ModelForm):
         if not pincode.isdigit() or len(pincode) != 6:
             raise ValidationError("Pincode must be exactly 6 digits.")
         return pincode
+
+    def clean_honours(self):
+        honours = self.cleaned_data.get('honours', '').strip()
+        if not honours:
+            raise ValidationError("Honours field is required.")
+        
+        # Split by comma and filter out empty strings
+        parts = [p.strip() for p in honours.split(',') if p.strip()]
+        
+        from home.models import Utilities
+        util = Utilities.objects.order_by("-id").first()
+        limit = util.max_honours if util else 3
+        
+        if len(parts) != limit:
+            raise ValidationError(f"Please enter exactly {limit} honours (separated by commas, e.g. FIIPC, ARPS, AFIP).")
+        
+        return ", ".join(parts).upper()
 
     def clean(self):
         cleaned_data = super().clean()
@@ -87,6 +127,7 @@ class RegistrationForm(forms.ModelForm):
         user = super().save(commit=False)
         door = self.cleaned_data.get('door_no', '').strip().upper()
         lane = self.cleaned_data.get('apartment_lane', '').strip().upper()
+        location = self.cleaned_data.get('location', '').strip().upper()
         state_obj = self.cleaned_data.get('state')
         state_name = state_obj.name.upper() if state_obj else ''
         city = self.cleaned_data.get('city', '').strip().upper()
@@ -94,7 +135,7 @@ class RegistrationForm(forms.ModelForm):
 
         user.state = state_name
 
-        address_parts = [door, lane, state_name, city, pincode]
+        address_parts = [door, lane, location, city, state_name, pincode]
         filtered_parts = [p for p in address_parts if p]
         user.address = ", ".join(filtered_parts).upper()
         

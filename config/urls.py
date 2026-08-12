@@ -14,10 +14,30 @@ urlpatterns = [
     path('', RedirectView.as_view(url='/user/', permanent=False)),
 ]
 
-# Serve media and static files in development
-if settings.DEBUG:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Serve media and static files (supporting production serving and optional subpath prefix)
+from django.contrib.staticfiles.views import serve as staticfiles_serve
+from django.views.static import serve as media_serve
+from django.urls import re_path
+
+def custom_media_serve(request, path, document_root=None, **kwargs):
+    import os
+    # Try the main MEDIA_ROOT first
+    if document_root:
+        full_path = os.path.join(document_root, path)
+        if os.path.exists(full_path):
+            return media_serve(request, path, document_root=document_root, **kwargs)
+    # Fallback to local project media folder
+    local_media_root = os.path.join(settings.BASE_DIR, 'media')
+    local_full_path = os.path.join(local_media_root, path)
+    if os.path.exists(local_full_path):
+        return media_serve(request, path, document_root=local_media_root, **kwargs)
+    # Default to regular serve (which will raise a clean 404)
+    return media_serve(request, path, document_root=document_root, **kwargs)
+
+urlpatterns += [
+    re_path(r'^(?:npc/)?static/(?P<path>.*)$', staticfiles_serve, {'insecure': True}),
+    re_path(r'^(?:npc/)?media/(?P<path>.*)$', custom_media_serve, {'document_root': settings.MEDIA_ROOT}),
+]
 
 # Custom error views
 handler400 = 'home.views.custom_400'

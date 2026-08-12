@@ -33,12 +33,14 @@ class UtilitiesForm(forms.ModelForm):
         fields = [
             'min_file_size',
             'max_file_size',
-            'amount'
+            'amount',
+            'max_honours'
         ]
         widgets = {
             'min_file_size': forms.NumberInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Min file size (MB)'}),
             'max_file_size': forms.NumberInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Max file size (MB)'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Audition fee (e.g. 1.00)'}),
+            'max_honours': forms.NumberInput(attrs={'class': 'form-control rounded-pill', 'placeholder': 'Max Honours count'}),
         }
 
     def clean_amount(self):
@@ -46,6 +48,12 @@ class UtilitiesForm(forms.ModelForm):
         if amount < 0:
             raise ValidationError("Entry amount cannot be negative.")
         return amount
+
+    def clean_max_honours(self):
+        max_honours = self.cleaned_data.get('max_honours')
+        if max_honours is None or max_honours <= 0:
+            raise ValidationError("Max honours count must be at least 1.")
+        return max_honours
 
     def clean(self):
         cleaned_data = super().clean()

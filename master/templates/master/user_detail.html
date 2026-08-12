@@ -1,4 +1,5 @@
 {% extends "master/base.html" %}
+{% load timezone_filters %}
 
 {% block title %}User Detail: {{ target_user.full_name }} - PAI Academy{% endblock %}
 
@@ -12,19 +13,23 @@
 
         <!-- Searchable Bootstrap Dropdown -->
         <div class="dropdown">
-            <button class="btn btn-outline-dark btn-sm dropdown-toggle rounded-pill px-3" type="button" id="userSwitchDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+            <button class="btn btn-outline-dark btn-sm dropdown-toggle rounded-pill px-3" type="button"
+                id="userSwitchDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
                 {{ target_user.full_name }} ({{ target_user.pid }})
             </button>
-            <ul class="dropdown-menu dropdown-menu-end p-2 shadow-lg border" aria-labelledby="userSwitchDropdown" style="min-width: 260px; max-height: 350px; overflow-y: auto; border-radius: 12px;">
+            <ul class="dropdown-menu dropdown-menu-end p-2 shadow-lg border" aria-labelledby="userSwitchDropdown"
+                style="min-width: 260px; max-height: 350px; overflow-y: auto; border-radius: 12px;">
                 <li class="px-1 py-1">
-                    <input type="text" class="form-control form-control-sm rounded-pill px-3" placeholder="Search user..." oninput="handleDropdownSearch(this)">
+                    <input type="text" class="form-control form-control-sm rounded-pill px-3"
+                        placeholder="Search user..." oninput="handleDropdownSearch(this)">
                 </li>
-                <li><hr class="dropdown-divider my-1.5"></li>
+                <li>
+                    <hr class="dropdown-divider my-1.5">
+                </li>
                 {% for u in all_users %}
                 <li>
                     <a class="dropdown-item dropdown-user-item small rounded-pill py-1.5 px-3 {% if u.userid == target_user.userid %}active bg-dark text-white{% endif %}"
-                        data-name="{{ u.full_name }}"
-                        data-pid="{{ u.pid }}"
+                        data-name="{{ u.full_name }}" data-pid="{{ u.pid }}"
                         href="{% url 'master:user_detail' u.userid %}">
                         {{ u.full_name }} ({{ u.pid }})
                     </a>
@@ -115,12 +120,12 @@
                         <span class="fw-medium">{{ target_user.pincode }}</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                        <span class="text-muted">Joined On:</span>
-                        <span class="fw-medium">{{ target_user.created_at|date:"Y-m-d H:i" }}</span>
+                        <span class="text-muted">Honours:</span>
+                        <span class="fw-medium">{{ target_user.honours|default:"None" }}</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between">
-                        <span class="text-muted">Last Login:</span>
-                        <span class="fw-medium">{{ target_user.last_login|date:"Y-m-d H:i"|default:"Never" }}</span>
+                        <span class="text-muted">Joined On:</span>
+                        <span class="fw-medium">{{ target_user.created_at|to_ist|date:"Y-m-d H:i" }}</span>
                     </li>
                     <li class="list-group-item px-0 d-flex flex-column border-0">
                         <span class="text-muted mb-1">Address:</span>
@@ -158,7 +163,7 @@
                                 <div class="fw-bold small text-truncate text-dark"><i
                                         class="bi bi-file-earmark-image me-1 text-muted"></i>{{ img.image_name }}</div>
                                 <div class="text-muted small mt-1"><i
-                                        class="bi bi-calendar-event me-1 text-muted"></i>Uploaded On: {{ img.created_at|date:"Y-m-d" }}</div>
+                                        class="bi bi-calendar-event me-1 text-muted"></i>Uploaded On: {{ img.created_at|to_ist|date:"Y-m-d" }}</div>
                                 <div class="text-secondary small mt-2 p-2 bg-light rounded"
                                     style="word-wrap: break-word;"><strong class="text-dark">Description:</strong> {{ img.description|default:"No description provided" }}</div>
                             </div>
@@ -202,7 +207,7 @@
                                         {{ p.status }}
                                     </span>
                                 </td>
-                                <td class="small text-muted">{{ p.timestamp|date:"Y-m-d H:i" }}</td>
+                                <td class="small text-muted">{{ p.timestamp|to_ist|date:"Y-m-d H:i" }}</td>
                             </tr>
                             {% empty %}
                             <tr>
@@ -232,7 +237,7 @@
                         <tbody>
                             {% for log in activities %}
                             <tr>
-                                <td class="small text-muted text-nowrap">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+                                <td class="small text-muted text-nowrap">{{ log.timestamp|to_ist|date:"Y-m-d H:i" }}</td>
                                 <td><span class="badge bg-dark rounded-pill px-2 py-1 small">{{ log.action }}</span>
                                 </td>
                                 <td class="small text-truncate" style="max-width: 150px;">{{ log.description }}</td>

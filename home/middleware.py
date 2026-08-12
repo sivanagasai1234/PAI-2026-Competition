@@ -99,6 +99,7 @@ class AuditionAccessMiddleware:
         now = timezone.now()
         event_active = event and (event.start_date <= now <= event.end_date)
         has_ended = not event or (now > event.end_date)
+        has_not_started = event and (now < event.start_date)
 
         # Enforce exact event checks for registration/login/payment routes
         event_limited_routes = [
@@ -109,6 +110,8 @@ class AuditionAccessMiddleware:
             reverse('home:payment_failure'),
         ]
         is_event_limited = any(path.startswith(route) for route in event_limited_routes)
+        if path.startswith(reverse('home:payment_history')):
+            is_event_limited = False
 
         if is_event_limited and has_ended:
             messages.error(request, "The event date has been completed. Registration is no longer available.")
@@ -118,9 +121,15 @@ class AuditionAccessMiddleware:
             messages.error(request, "The event date has been completed. Registration is no longer available.")
             return redirect('home:landing')
 
-        if path.startswith(reverse('home:login')) and not event_active:
+        # Login is blocked only if the event hasn't started yet
+        if path.startswith(reverse('home:login')) and has_not_started:
             messages.error(request, "Login is not available at this time.")
             return redirect('home:landing')
+
+        # Upload is blocked with custom message if the event has ended
+        if path.startswith(reverse('home:upload')) and has_ended:
+            messages.error(request, "Event is closed, you can't upload")
+            return redirect('home:dashboard')
 
         if path.startswith(reverse('home:upload')) and not event_active:
             messages.error(request, "Image upload is not available at this time.")
@@ -136,7 +145,7 @@ class AuditionAccessMiddleware:
         ]
 
         is_restricted_open = any(path.startswith(route) for route in restricted_open_routes)
-        if is_restricted_open and not event_active:
+        if is_restricted_open and has_not_started:
             messages.error(request, "Contest registrations are currently closed or have expired.")
             return redirect('home:landing')
 

@@ -42,8 +42,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     userid = models.BigAutoField(primary_key=True)
     pid = models.IntegerField(unique=True, null=True, blank=True)
     full_name = models.CharField(max_length=150)
+    honours = models.CharField(max_length=255, blank=True, null=True)
     email = models.EmailField(max_length=255, unique=True, db_index=True)
-    phone = models.CharField(max_length=20, unique=True, db_index=True)
+    phone = models.CharField(max_length=20, db_index=True)
     password = models.CharField(max_length=255)
     address = models.TextField()
     state = models.CharField(max_length=100)
@@ -145,6 +146,9 @@ class Utilities(models.Model):
         max_digits=12,
         decimal_places=2
     )
+    max_honours = models.IntegerField(
+        default=3
+    )
 
     class Meta:
         db_table = 'utilities'
@@ -202,7 +206,7 @@ class UploadedImage(models.Model):
 
     class Meta:
         db_table = 'uploaded_images'
-        ordering = ['-created_at']
+        ordering = ['created_at']
 
     def __str__(self):
         return f"Image {self.img_id} - User {self.user.email}"

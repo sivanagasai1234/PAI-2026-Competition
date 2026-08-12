@@ -77,6 +77,14 @@
                                 {% endif %}
                             </div>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="id_max_honours" class="form-label small fw-medium text-secondary">Max Allowed Honours Count</label>
+                            {{ form.max_honours }}
+                            {% if form.max_honours.errors %}
+                            <div class="text-danger small mt-1 px-2">{{ form.max_honours.errors.0 }}</div>
+                            {% endif %}
+                        </div>
                         {% endif %}
 
                         <div class="mb-4">
@@ -159,6 +167,7 @@
         const amountField = document.getElementById('id_amount');
         const minF = document.getElementById('id_min_file_size');
         const maxF = document.getElementById('id_max_file_size');
+        const maxH = document.getElementById('id_max_honours');
 
         if (!amountField.value || parseFloat(amountField.value) < 0) {
             alert("Please enter a valid non-negative audition fee.");
@@ -170,6 +179,10 @@
         }
         if (parseFloat(maxF.value) < parseFloat(minF.value)) {
             alert("Max file size cannot be less than min file size.");
+            return;
+        }
+        if (!maxH.value || parseInt(maxH.value) <= 0) {
+            alert("Max honours count must be at least 1.");
             return;
         }
         {% endif %}

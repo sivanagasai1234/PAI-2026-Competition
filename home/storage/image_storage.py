@@ -24,14 +24,15 @@ class ImageStorageService:
     @classmethod
     def generate_safe_filename(cls, user, description_text, image_index, ext=".jpg"):
         """
-        Generates filename format: ID_username_mobilenumber_Img1(or)Img2_description
+        Generates filename format: <pid>_<01 or 02>_<username>_<phone>_<text>
         """
-        userid = str(user.userid)
+        pid_str = f"PID{user.pid}"
+        pos_str = "01" if image_index == 1 else "02"
         username = cls.sanitize_component(user.full_name)
-        mobilenumber = cls.sanitize_component(user.phone)
-        desc = cls.sanitize_component(description_text)
+        phone = cls.sanitize_component(user.phone)
+        text = cls.sanitize_component(description_text)
         
-        base_name = f"{userid}_{username}_{mobilenumber}_Img{image_index}_{desc}"
+        base_name = f"{pid_str}_{pos_str}_{username}_{phone}_{text}"
         filename = f"{base_name}{ext}"
         return filename
 

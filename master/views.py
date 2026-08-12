@@ -112,12 +112,32 @@ class MasterDashboardView(View):
         user_activities_today = AuditLog.objects.filter(actor_type='USER', timestamp__date=today).count()
         admin_activities_today = AuditLog.objects.filter(actor_type='ADMIN', timestamp__date=today).count()
 
-        # Recent activities Lists
-        recent_user_activity = AuditLog.objects.filter(actor_type='USER')[:5]
-        recent_admin_activity = AuditLog.objects.filter(actor_type='ADMIN')[:5]
-        recent_registrations = User.objects.filter(is_deleted=False, is_staff=False, is_superuser=False).order_by('-created_at')[:5]
-        recent_uploads = UploadedImage.objects.order_by('-created_at')[:5]
-        recent_payments = Payment.objects.order_by('-timestamp')[:5]
+        # Registrations Search & Pagination
+        r_search = request.GET.get('r_search', '').strip()
+        regs_qs = User.objects.filter(is_deleted=False, is_staff=False, is_superuser=False).order_by('-created_at')
+        if r_search:
+            regs_qs = regs_qs.filter(
+                Q(full_name__icontains=r_search) |
+                Q(email__icontains=r_search) |
+                Q(phone__icontains=r_search)
+            )
+        r_paginator = Paginator(regs_qs, 5)
+        r_page = request.GET.get('r_page', 1)
+        r_page_obj = r_paginator.get_page(r_page)
+
+        # Payments Search & Pagination
+        p_search = request.GET.get('p_search', '').strip()
+        payments_list_qs = Payment.objects.all().order_by('-timestamp')
+        if p_search:
+            payments_list_qs = payments_list_qs.filter(
+                Q(user__full_name__icontains=p_search) |
+                Q(user__email__icontains=p_search) |
+                Q(payment_key__icontains=p_search) |
+                Q(status__icontains=p_search)
+            )
+        p_paginator = Paginator(payments_list_qs, 5)
+        p_page = request.GET.get('p_page', 1)
+        p_page_obj = p_paginator.get_page(p_page)
 
         return render(request, 'master/dashboard.html', {
             'total_users': total_users,
@@ -131,11 +151,10 @@ class MasterDashboardView(View):
             'user_activities_today': user_activities_today,
             'admin_activities_today': admin_activities_today,
             
-            'recent_user_activity': recent_user_activity,
-            'recent_admin_activity': recent_admin_activity,
-            'recent_registrations': recent_registrations,
-            'recent_uploads': recent_uploads,
-            'recent_payments': recent_payments
+            'r_search': r_search,
+            'r_page_obj': r_page_obj,
+            'p_search': p_search,
+            'p_page_obj': p_page_obj,
         })
 
 
@@ -187,7 +206,15 @@ class UserListView(View):
         users_qs = users_qs.order_by(q_sort)
 
         # 6. Pagination
-        per_page = int(request.GET.get('per_page', 20))
+        per_page_param = request.GET.get('per_page', '20').strip()
+        if per_page_param.lower() == 'all':
+            per_page = users_qs.count() or 1
+        else:
+            try:
+                per_page = int(per_page_param)
+            except ValueError:
+                per_page = 20
+
         paginator = Paginator(users_qs, per_page)
         page_number = request.GET.get('page', 1)
         page_obj = paginator.get_page(page_number)
@@ -205,6 +232,7 @@ class UserListView(View):
             'activity': q_activity,
             'sort': q_sort,
             'per_page': per_page,
+            'per_page_param': per_page_param,
             'all_users': all_users
         })
 
@@ -333,11 +361,13 @@ class DownloadUserImagesView(View):
             return redirect('master:user_detail', pk=pk)
 
         zip_buffer = BytesIO()
+        dt_str = timezone.now().strftime('%Y%m%d_%H%M%S')
+        folder_name = f"npc_{dt_str}"
         with zipfile.ZipFile(zip_buffer, 'w') as zf:
             for img in images:
                 try:
                     with default_storage.open(img.image_path, 'rb') as f:
-                        zf.writestr(img.image_name, f.read())
+                        zf.writestr(f"{folder_name}/{img.image_name}", f.read())
                 except Exception:
                     pass
 
@@ -384,17 +414,17 @@ class DownloadCenterView(View):
             
         elif export_type == 'zip':
             zip_buffer = BytesIO()
+            dt_str = timezone.now().strftime('%Y%m%d_%H%M%S')
+            folder_name = f"npc_{dt_str}"
             with zipfile.ZipFile(zip_buffer, 'w') as zf:
                 for u in users:
                     images = u.uploaded_images.filter(status=1)
-                    if images.exists():
-                        folder = f"{u.full_name.replace(' ', '_')}_{u.pid}/"
-                        for img in images:
-                            try:
-                                with default_storage.open(img.image_path, 'rb') as f:
-                                    zf.writestr(folder + img.image_name, f.read())
-                            except Exception:
-                                pass
+                    for img in images:
+                        try:
+                            with default_storage.open(img.image_path, 'rb') as f:
+                                zf.writestr(f"{folder_name}/{img.image_name}", f.read())
+                        except Exception:
+                            pass
             
             zip_buffer.seek(0)
             response = HttpResponse(zip_buffer.read(), content_type='application/zip')

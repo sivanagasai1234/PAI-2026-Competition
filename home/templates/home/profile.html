@@ -1,4 +1,5 @@
 {% extends 'home/base.html' %}
+{% load timezone_filters %}
 {% block title %}My Profile - PAI Academy{% endblock %}
 
 {% block extra_head %}
@@ -93,22 +94,82 @@
             <div class="card card-glass p-4 p-md-5 border shadow-sm"
                 style="border-radius: 20px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);">
                 <!-- Profile Header -->
-                <div class="border-bottom pb-2 mb-3">
-                    <h3 class="mb-0 text-dark" style="font-family: 'Outfit', sans-serif; font-size: 1.4rem;">Profile
-                        Details</h3>
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle p-3 me-3 d-flex align-items-center justify-content-center"
+                            style="width: 50px; height: 50px; background-color: #f1f5f9; color: #d97706;">
+                            <i class="bi bi-person-fill-gear fs-3"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 text-dark fw-bold" style="font-family: 'Outfit', sans-serif; font-size: 1.4rem;">Profile Details</h3>
+                            <p class="text-muted mb-0 small">Manage and view your personal contest registration profile</p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Profile Details List inside single box (remove bold) -->
-                <div class="mb-4"
-                    style="font-size: 1.05rem; color: #333333; line-height: 2.2; font-family: 'Outfit', sans-serif;">
-                    <div>Name: {{ user.full_name }}</div>
-                    <div>Email Id: {{ user.email }}</div>
-                    <div>Phone No: {{ user.phone }}</div>
-                    <div>Reg Date: {{ user.created_at|date:"d M Y, h:i A" }}</div>
-                    <div>City: {{ user.city }}</div>
-                    <div>State: {{ user.state }}</div>
-                    <div>Pincode: {{ user.pincode }}</div>
-                    <div>Full Address: {{ user.address }}</div>
+                <!-- Responsive 2-column details card layout -->
+                <div class="row g-4 mb-4" style="font-family: 'Outfit', sans-serif;">
+                    <!-- Personal Details -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100 bg-white" style="border-radius: 16px;">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3 text-dark d-flex align-items-center" style="font-size: 1.1rem;">
+                                    <i class="bi bi-person-badge-fill me-2 text-warning"></i> Personal Details
+                                </h5>
+                                <div class="vstack gap-3 text-secondary" style="font-size: 0.95rem;">
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>Full Name:</span>
+                                        <strong class="text-dark">{{ user.full_name }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>Email Address:</span>
+                                        <strong class="text-dark">{{ user.email }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>Phone Number:</span>
+                                        <strong class="text-dark">{{ user.phone }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>Honours:</span>
+                                        <strong class="text-dark">{{ user.honours|default:"None" }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Registered On:</span>
+                                        <strong class="text-dark">{{ user.created_at|to_ist|date:"d M Y, h:i A" }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location & Address -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100 bg-white" style="border-radius: 16px;">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3 text-dark d-flex align-items-center" style="font-size: 1.1rem;">
+                                    <i class="bi bi-geo-alt-fill me-2 text-warning"></i> Location Details
+                                </h5>
+                                <div class="vstack gap-3 text-secondary" style="font-size: 0.95rem;">
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>City:</span>
+                                        <strong class="text-dark">{{ user.city }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>State:</span>
+                                        <strong class="text-dark">{{ user.state }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between border-bottom pb-2">
+                                        <span>Pincode:</span>
+                                        <strong class="text-dark">{{ user.pincode }}</strong>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <span class="mb-1">Full Address:</span>
+                                        <strong class="text-dark" style="line-height: 1.4;">{{ user.address }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Audition Photographs -->

@@ -21,6 +21,14 @@
     <!-- Custom Style -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
+    <!-- Global Theme Icon Styling Override -->
+    <style>
+        /* Force bootstrap-icons to match gold/orange unless styled by status/state utility classes */
+        i.bi:not(.text-danger):not(.text-success):not(.text-primary):not(.text-white):not(.text-info):not(.text-warning):not(.btn i):not(.badge i):not(.alert i) {
+            color: #d97706 !important;
+        }
+    </style>
+
     <style>
         /* Floating messages container in bottom-right corner */
         .messages-container {
@@ -73,16 +81,23 @@
             font-weight: 500;
             margin-bottom: 0.5rem;
             transition: all 0.2s ease-in-out;
+            border: 2px solid transparent !important;
         }
 
         .candidate-nav-link:hover {
-            background-color: #f1f5f9;
-            color: #0f172a;
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border-color: #e2e8f0 !important;
         }
 
         .candidate-nav-link.active {
-            background-color: #0f172a;
-            color: #ffffff;
+            background-color: #d1e7dd !important;
+            color: #133c30 !important;
+            border-color: #133c30 !important;
+        }
+
+        .candidate-nav-link.active i {
+            color: #133c30 !important;
         }
 
         .candidate-nav-link i {
@@ -127,8 +142,8 @@
     <!-- Candidate Sidebar layout (Only displayed if authenticated AND paid) -->
     <aside class="candidate-sidebar d-flex flex-column" id="candidateSidebar">
         <div class="d-flex align-items-center mb-4 pb-2">
-            <i class="bi bi-camera2 fs-3 text-dark me-2"></i>
-            <span class="fw-bold fs-5 text-dark">NPC-2026</span>
+            <img src="/media/mainlogo.png" alt="Logo" style="height: 32px; margin-right: 10px;">
+            <span class="fw-bold fs-5 text-dark">PAI</span>
         </div>
 
         <nav class="flex-grow-1">
@@ -164,6 +179,8 @@
                 <div class="overflow-hidden">
                     <h6 class="mb-0 text-dark small text-truncate fw-bold">{{ user.full_name }}</h6>
                     <span class="text-muted small text-truncate d-block">{{ user.email }}</span>
+                    <span class="badge bg-warning text-dark rounded-pill px-2 py-0.5 mt-1 d-inline-block fw-bold"
+                        style="font-size: 0.65rem;">PID: #{{ user.pid }}</span>
                 </div>
             </div>
             <a href="{% url 'home:logout' %}" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
@@ -176,7 +193,7 @@
     <nav class="navbar navbar-expand-lg navbar-light navbar-premium sticky-top py-3">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="{% url 'home:landing' %}">
-                <i class="bi bi-camera2 me-2"></i>
+                <img src="/media/mainlogo.png" alt="Logo" style="height: 42px; margin-right: 10px;">
                 <span>{{ BRAND_NAME }}</span>
             </a>
 
@@ -206,9 +223,8 @@
                     <li class="nav-item">
                         <a class="nav-link px-3 fw-medium text-dark" href="{% url 'home:login' %}">Login</a>
                     </li>
-                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                        <a class="btn btn-premium btn-sm px-4 rounded-pill" href="{% url 'home:register' %}">Register
-                            Now</a>
+                     <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                        <a class="btn btn-light-green btn-sm px-4 rounded-pill" href="{% url 'home:register' %}">Register Now</a>
                     </li>
                     {% endif %}
                 </ul>
@@ -226,8 +242,8 @@
             class="d-lg-none bg-white border-bottom fixed-top py-3 px-4 d-flex align-items-center justify-content-between shadow-sm"
             style="z-index: 999;">
             <div class="d-flex align-items-center">
-                <i class="bi bi-camera2 fs-4 text-dark me-2"></i>
-                <span class="fw-bold text-dark">NPC-2026</span>
+                <img src="/media/mainlogo.png" alt="Logo" style="height: 24px; margin-right: 8px;">
+                <span class="fw-bold text-dark">PAI</span>
             </div>
             <button class="btn btn-dark btn-sm rounded-3" type="button" onclick="toggleSidebar()">
                 <i class="bi bi-list fs-5"></i>
@@ -237,15 +253,20 @@
 
         {% if request.resolver_match.view_name != 'home:landing' %}
         <!-- PAI Brand Banner Header -->
-        <div class="text-center mb-2 pb-2 border-bottom mt-1 mx-3">
-            <h2 class="fw-bold mb-0 text-dark"
-                style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; letter-spacing: 0.02em;">Photography
-                Academy of India (PAI)</h2>
-            <div class="small fw-bold mb-0 text-muted"
-                style="font-size: 0.68rem; font-style: italic; letter-spacing: 0.05em;">in Association with</div>
-            <h3 class="fw-semibold mb-0 text-dark"
-                style="font-family: 'Outfit', sans-serif; font-size: 0.92rem; letter-spacing: 0.01em;">Andhra Pradesh
-                State Creativity & Culture Commission, Govt. of A. P.</h3>
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-center mb-2 pb-2 border-bottom mt-1 mx-3 gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <img src="/media/creativity-culture-commission-logo.png" alt="Creativity & Culture Commission Logo" style="height: 55px; width: 55px; object-fit: contain;">
+                <img src="/media/ap.png" alt="Govt of AP Logo" style="height: 55px; width: 55px; object-fit: contain;">
+                <img src="/media/mainlogo.png" alt="PAI Logo" style="height: 55px; width: 55px; object-fit: contain;">
+            </div>
+            <div class="text-center text-md-start">
+                <h2 class="fw-bold mb-0 text-dark"
+                    style="font-family: 'Outfit', sans-serif; font-size: 1.2rem; letter-spacing: 0.02em;">Photography Academy of India (PAI)</h2>
+                <div class="small fw-bold mb-0 text-muted"
+                    style="font-size: 0.68rem; font-style: italic; letter-spacing: 0.05em; line-height: 1;">in Association with</div>
+                <h3 class="fw-semibold mb-0 text-dark"
+                    style="font-family: 'Outfit', sans-serif; font-size: 0.92rem; letter-spacing: 0.01em;">Andhra Pradesh State Creativity & Culture Commission, Govt. of A. P.</h3>
+            </div>
         </div>
         {% endif %}
 
@@ -277,7 +298,7 @@
     <!-- Footer for public/unpaid pages (Fixed at bottom like an app bar) -->
     <footer class="bg-white border-top py-3 text-center fixed-bottom w-100" style="z-index: 999;">
         <div class="container">
-            <p class="text-muted small mb-0">&copy; 2026 PAI Academy. All Rights Reserved.</p>
+            <p class="text-muted small mb-0">&copy; 2026 PAI. All Rights Reserved. | Designed and developed by <a href="https://stexperts.com/" target="_blank" class="text-dark fw-bold text-decoration-none">STExperts</a></p>
         </div>
     </footer>
     {% endif %}
@@ -294,30 +315,30 @@
             const urlParams = new URLSearchParams(window.location.search);
             let token = urlParams.get('tab_session_token');
             const sessionExpired = urlParams.get('session_expired');
-            const is404 = {% if is_404 %}true{% else %}false{% endif %};
+            const is404 = {% if is_404 %}true{% else %} false{% endif %};
 
-            if (sessionExpired || is404) {
-                sessionStorage.removeItem('tab_session_token');
-                urlParams.delete('session_expired');
-                urlParams.delete('tab_session_token');
-                const cleanSearch = urlParams.toString();
-                const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
-                window.history.replaceState(null, '', newUrl);
-                token = null;
-            }
+        if (sessionExpired || is404) {
+            sessionStorage.removeItem('tab_session_token');
+            urlParams.delete('session_expired');
+            urlParams.delete('tab_session_token');
+            const cleanSearch = urlParams.toString();
+            const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
+            window.history.replaceState(null, '', newUrl);
+            token = null;
+        }
 
-            if (token) {
-                sessionStorage.setItem('tab_session_token', token);
-                urlParams.delete('tab_session_token');
-                const cleanSearch = urlParams.toString();
-                const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
-                window.history.replaceState(null, '', newUrl);
-            } else {
-                token = sessionStorage.getItem('tab_session_token');
-            }
+        if (token) {
+            sessionStorage.setItem('tab_session_token', token);
+            urlParams.delete('tab_session_token');
+            const cleanSearch = urlParams.toString();
+            const newUrl = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
+            window.history.replaceState(null, '', newUrl);
+        } else {
+            token = sessionStorage.getItem('tab_session_token');
+        }
 
-            // 2. Force redirect if restricted page and no session token
-            const isRestrictedPath = {% if request.resolver_match.view_name in 'home:dashboard,home:upload,home:images,home:profile,home:payment_history,home:payments,home:verify_otp' %}true{% else %} false{% endif %};
+        // 2. Force redirect if restricted page and no session token
+        const isRestrictedPath = {% if request.resolver_match.view_name in 'home:dashboard,home:upload,home:images,home:profile,home:payment_history,home:payments,home:verify_otp' %}true{% else %} false{% endif %};
         if (isRestrictedPath && !token) {
             window.location.href = "{% url 'home:login' %}";
             return;

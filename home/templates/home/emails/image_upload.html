@@ -92,6 +92,17 @@
                 <p>Hello {{ user.full_name }},</p>
                 <p>We are writing to confirm that you have successfully uploaded your contest photographs and their
                     descriptions!</p>
+                
+                <div style="display: flex; gap: 20px; margin: 25px 0; justify-content: center; flex-wrap: wrap;">
+                    {% for img in images_data %}
+                    <div style="flex: 1; min-width: 200px; max-width: 260px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; padding: 12px; text-align: center; background-color: #fafafa;">
+                        <img src="{{ img.url }}" style="max-width: 100%; height: 140px; object-fit: contain; margin-bottom: 8px; border-radius: 4px;" alt="Submission Thumbnail">
+                        <div style="font-size: 12px; color: #1e293b; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px;">{{ img.name }}</div>
+                        <div style="font-size: 11px; color: #64748b; font-style: italic; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; max-height: 2.8em;">{{ img.description }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
                 <p>Your portfolio is now locked in for evaluation by our panel of judges. You can preview your
                     submissions at any time before evaluations start by visiting your contest workspace.</p>
 

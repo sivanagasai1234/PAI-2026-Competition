@@ -58,6 +58,7 @@ class MasterTestCase(TestCase):
             'amount': '10.00',
             'min_file_size': '2.0',
             'max_file_size': '5.0',
+            'max_honours': '3',
             'reason': 'Adjusted fee to 10 INR'
         })
         self.assertRedirects(response, reverse('master:payment_rates'))
@@ -67,6 +68,7 @@ class MasterTestCase(TestCase):
         self.assertEqual(rate.amount, 10.00)
         self.assertEqual(rate.min_file_size, 2.00)
         self.assertEqual(rate.max_file_size, 5.00)
+        self.assertEqual(rate.max_honours, 3)
         
         # Verify history row created in AuditLog
         history_count = AuditLog.objects.filter(action='UTILITY_UPDATE').count()

@@ -96,7 +96,7 @@ class RegisterView(View):
             existing_user = User.objects.filter(email__iexact=email).first()
             if existing_user:
                 if existing_user.statuscode == 1:
-                    messages.error(request, "Account already exists. Please login.")
+                    messages.error(request, f"User already exist with this same {email}")
                     return redirect('home:login')
                 else:
                     # User exists but is unpaid/inactive. Check if OTP is verified
@@ -226,7 +226,8 @@ class LoginView(View):
     def get(self, request):
         event = EventDuration.objects.order_by("-event_id").first()
         now = timezone.now()
-        if not (event and event.start_date <= now <= event.end_date):
+        has_not_started = event and (now < event.start_date)
+        if not event or has_not_started:
             messages.error(request, "Login is not available at this time.")
             return redirect('home:landing')
 
@@ -238,7 +239,8 @@ class LoginView(View):
     def post(self, request):
         event = EventDuration.objects.order_by("-event_id").first()
         now = timezone.now()
-        if not (event and event.start_date <= now <= event.end_date):
+        has_not_started = event and (now < event.start_date)
+        if not event or has_not_started:
             messages.error(request, "Login is not available at this time.")
             return redirect('home:landing')
 
@@ -535,7 +537,10 @@ class UploadImagesView(View):
         event = EventDuration.objects.order_by("-event_id").first()
         now = timezone.now()
         if not (event and event.start_date <= now <= event.end_date):
-            messages.error(request, "Image upload is not available at this time.")
+            if event and now > event.end_date:
+                messages.error(request, "Event is closed, you can't upload")
+            else:
+                messages.error(request, "Image upload is not available at this time.")
             return redirect('home:dashboard')
 
         images = UploadedImage.objects.filter(user=request.user, status=1)
@@ -563,7 +568,10 @@ class UploadImagesView(View):
         event = EventDuration.objects.order_by("-event_id").first()
         now = timezone.now()
         if not (event and event.start_date <= now <= event.end_date):
-            messages.error(request, "Image upload is not available at this time.")
+            if event and now > event.end_date:
+                messages.error(request, "Event is closed, you can't upload")
+            else:
+                messages.error(request, "Image upload is not available at this time.")
             return redirect('home:dashboard')
 
         images_count = UploadedImage.objects.filter(user=request.user, status=1).count()

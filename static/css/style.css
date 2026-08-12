@@ -37,7 +37,7 @@ h1, h2, h3, h4, h5, h6, .brand-font {
 
 /* Sticky Premium Navbar */
 .navbar-premium {
-    background: rgba(255, 255, 255, 0.85);
+    background: #E8E9EB !important;
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
@@ -46,7 +46,7 @@ h1, h2, h3, h4, h5, h6, .brand-font {
 
 .navbar-premium .navbar-brand {
     font-weight: 800;
-    font-size: 1.4rem;
+    font-size: 1.9rem;
     letter-spacing: -0.03em;
     background: var(--gradient-primary);
     -webkit-background-clip: text;
@@ -217,4 +217,78 @@ h1, h2, h3, h4, h5, h6, .brand-font {
 .dashboard-link i {
     font-size: 1.25rem;
     margin-right: 12px;
+}
+
+
+/* Custom Light Button Theme Classes */
+.btn-light-green {
+    background-color: #ffffff !important;
+    border: 2px solid #133c30 !important;
+    color: #133c30 !important;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+.btn-light-green i {
+    color: #133c30 !important;
+    transition: all 0.25s ease;
+}
+.btn-light-green:hover {
+    background-color: #d1e7dd !important;
+    color: #133c30 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(19, 60, 48, 0.15);
+}
+
+.btn-light-orange {
+    background-color: #ffffff !important;
+    border: 2px solid #c2410c !important;
+    color: #c2410c !important;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+.btn-light-orange i {
+    color: #c2410c !important;
+    transition: all 0.25s ease;
+}
+.btn-light-orange:hover {
+    background-color: #fff3cd !important;
+    color: #c2410c !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(194, 65, 12, 0.15);
+}
+
+.btn-light-blue {
+    background-color: #ffffff !important;
+    border: 2px solid #055160 !important;
+    color: #055160 !important;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+.btn-light-blue i {
+    color: #055160 !important;
+    transition: all 0.25s ease;
+}
+.btn-light-blue:hover {
+    background-color: #cff4fc !important;
+    color: #055160 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(11, 60, 93, 0.15);
+}
+
+.btn-light-teal {
+    background-color: #ffffff !important;
+    border: 2px solid #084298 !important;
+    color: #084298 !important;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+.btn-light-teal i {
+    color: #084298 !important;
+    transition: all 0.25s ease;
+}
+.btn-light-teal:hover {
+    background-color: #e8f0fe !important;
+    color: #084298 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.15);
 }

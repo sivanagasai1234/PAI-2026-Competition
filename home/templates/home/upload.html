@@ -158,7 +158,8 @@
                                         <i class="bi bi-image fs-1 text-muted d-block mb-2"></i>
                                         <span class="fw-semibold text-secondary small d-block">Select Contest
                                             Photo</span>
-                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
+                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{
+                                            min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
                                     </div>
                                     <!-- Hidden default file widget styled using JS -->
                                     <div class="d-none">
@@ -179,7 +180,7 @@
                                     <button type="button"
                                         class="btn btn-sm btn-outline-danger px-3 py-1 rounded-pill text-decoration-none fw-semibold"
                                         style="font-size: 0.75rem;" onclick="triggerCancel(1)">
-                                        <i class="bi bi-trash3-fill me-1"></i> Cancel
+                                        <i class="bi bi-trash3-fill me-1"></i> Delete
                                     </button>
                                 </div>
                             </div>
@@ -193,7 +194,8 @@
                                 <ul class="list-unstyled mb-2 small text-secondary">
                                     <li class="mb-1"><strong>File Size:</strong> <span id="meta_size_one">-</span> <span
                                             class="badge bg-secondary-subtle text-secondary-emphasis"
-                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span></li>
+                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{
+                                            max_file_size|floatformat:2 }} MB</span></li>
                                     <li class="mb-1"><strong>Format:</strong> <span id="meta_format_one">-</span> <span
                                             class="badge bg-secondary-subtle text-secondary-emphasis"
                                             style="font-size: 0.65rem;">Req: JPG, JPEG</span></li>
@@ -213,7 +215,8 @@
 
                             <div class="mb-3 mt-3">
                                 <label for="{{ form.description_one.id_for_label }}"
-                                    class="form-label fw-semibold text-secondary small">Photograph Description <span class="text-danger">*</span></label>
+                                    class="form-label fw-semibold text-secondary small">Photograph Description <span
+                                        class="text-danger">*</span></label>
                                 {{ form.description_one }}
                                 <div class="text-muted small mt-1" style="font-size: 0.7rem;">Maximum 50 characters.
                                     Remaining: <span id="desc_one_count">50</span></div>
@@ -234,7 +237,8 @@
                                         <i class="bi bi-image fs-1 text-muted d-block mb-2"></i>
                                         <span class="fw-semibold text-secondary small d-block">Select Contest
                                             Photo</span>
-                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
+                                        <span class="text-muted small" style="font-size: 0.7rem;">Required: {{
+                                            min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span>
                                     </div>
                                     <div class="d-none">
                                         {{ form.image_two }}
@@ -254,7 +258,7 @@
                                     <button type="button"
                                         class="btn btn-sm btn-outline-danger px-3 py-1 rounded-pill text-decoration-none fw-semibold"
                                         style="font-size: 0.75rem;" onclick="triggerCancel(2)">
-                                        <i class="bi bi-trash3-fill me-1"></i> Cancel
+                                        <i class="bi bi-trash3-fill me-1"></i> Delete
                                     </button>
                                 </div>
                             </div>
@@ -268,7 +272,8 @@
                                 <ul class="list-unstyled mb-2 small text-secondary">
                                     <li class="mb-1"><strong>File Size:</strong> <span id="meta_size_two">-</span> <span
                                             class="badge bg-secondary-subtle text-secondary-emphasis"
-                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{ max_file_size|floatformat:2 }} MB</span></li>
+                                            style="font-size: 0.65rem;">Req: {{ min_file_size }} - {{
+                                            max_file_size|floatformat:2 }} MB</span></li>
                                     <li class="mb-1"><strong>Format:</strong> <span id="meta_format_two">-</span> <span
                                             class="badge bg-secondary-subtle text-secondary-emphasis"
                                             style="font-size: 0.65rem;">Req: JPG, JPEG</span></li>
@@ -288,7 +293,8 @@
 
                             <div class="mb-3 mt-3">
                                 <label for="{{ form.description_two.id_for_label }}"
-                                    class="form-label fw-semibold text-secondary small">Photograph Description <span class="text-danger">*</span></label>
+                                    class="form-label fw-semibold text-secondary small">Photograph Description <span
+                                        class="text-danger">*</span></label>
                                 {{ form.description_two }}
                                 <div class="text-muted small mt-1" style="font-size: 0.7rem;">Maximum 50 characters.
                                     Remaining: <span id="desc_two_count">50</span></div>
@@ -301,8 +307,8 @@
 
                     <div class="mt-5 pt-3 border-top d-flex flex-column flex-sm-row justify-content-end gap-3">
                         <a href="{% url 'home:dashboard' %}"
-                            class="btn btn-premium-outline px-4 py-2.5 rounded-pill">Cancel</a>
-                        <button type="submit" class="btn btn-premium px-5 py-2.5 rounded-pill">
+                            class="btn btn-light-orange px-4 py-2.5 rounded-pill">Cancel</a>
+                        <button type="submit" class="btn btn-light-green px-5 py-2.5 rounded-pill">
                             <i class="bi bi-cloud-upload-fill me-1"></i> Submit Portfolio
                         </button>
                     </div>
@@ -328,8 +334,7 @@
             <div class="modal-footer border-top-0 pt-0">
                 <button type="button" class="btn btn-outline-secondary px-4 rounded-pill"
                     data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-premium px-4 rounded-pill text-white" id="confirmModalSaveBtn"
-                    style="background: #0f172a; border-color: #0f172a;">Save</button>
+                <button type="button" class="btn btn-light-green px-4 rounded-pill" id="confirmModalSaveBtn">Save</button>
             </div>
         </div>
     </div>

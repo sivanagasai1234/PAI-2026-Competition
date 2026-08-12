@@ -8,9 +8,10 @@
             <div class="card card-glass border shadow-lg" style="border-radius: 24px;">
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-5">
-                        <i class="bi bi-camera2 fs-1 text-dark"></i>
-                        <h2 class="fw-bold mt-3 mb-1">Create PAI Profile</h2>
-                        <p class="text-muted small">National Photography Competition 2026</p>
+                        <h2 class="fw-bold mt-3 mb-1 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-camera2 text-dark fs-2"></i>
+                            <span>Register</span>
+                        </h2>
                     </div>
 
                     <form method="post" novalidate>
@@ -24,6 +25,18 @@
                                 {{ form.full_name }}
                                 {% if form.full_name.errors %}
                                 <div class="text-danger small mt-1 px-2">{{ form.full_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Honours -->
+                            <div class="col-12">
+                                <label for="{{ form.honours.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Honours</label>
+                                {{ form.honours }}
+                                <div id="honours-warning" class="text-danger small mt-1 px-2" style="display: none;">
+                                </div>
+                                {% if form.honours.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.honours.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
@@ -67,13 +80,21 @@
                                 {% endif %}
                             </div>
 
-                            <!-- State (Dropdown) -->
+                            <!-- Location -->
                             <div class="col-md-6">
-                                <label for="{{ form.state.id_for_label }}"
-                                    class="form-label fw-semibold text-secondary small">State</label>
-                                {{ form.state }}
-                                {% if form.state.errors %}
-                                <div class="text-danger small mt-1 px-2">{{ form.state.errors.0 }}</div>
+                                <label for="{{ form.location.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">Location</label>
+                                <div class="position-relative">
+                                    {{ form.location }}
+                                    <button
+                                        class="btn btn-link text-danger position-absolute end-0 top-50 translate-middle-y me-2 p-1 border-0"
+                                        type="button" id="btn-get-location" title="Get Current Location"
+                                        style="z-index: 10;">
+                                        <!-- <i class="bi bi-geo-alt-fill" id="location-icon"></i> -->
+                                    </button>
+                                </div>
+                                {% if form.location.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.location.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
@@ -87,8 +108,18 @@
                                 {% endif %}
                             </div>
 
+                            <!-- State (Dropdown) -->
+                            <div class="col-md-6">
+                                <label for="{{ form.state.id_for_label }}"
+                                    class="form-label fw-semibold text-secondary small">State</label>
+                                {{ form.state }}
+                                {% if form.state.errors %}
+                                <div class="text-danger small mt-1 px-2">{{ form.state.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
                             <!-- Pincode -->
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <label for="{{ form.pincode.id_for_label }}"
                                     class="form-label fw-semibold text-secondary small">Pincode</label>
                                 {{ form.pincode }}
@@ -134,7 +165,7 @@
                         </div>
 
                         <div class="mt-4 pt-2">
-                            <button type="submit" class="btn btn-premium w-100 py-3 rounded-pill fw-bold">
+                            <button type="submit" class="btn btn-light-green w-100 py-3 rounded-pill fw-bold">
                                 Proceed to Contest <i class="bi bi-arrow-right-short fs-5 ms-1"></i>
                             </button>
                         </div>
@@ -197,7 +228,7 @@
     if (phoneInput) {
         phoneInput.setAttribute('maxlength', '10');
         phoneInput.placeholder = "10 Digit Mobile Number";
-        phoneInput.addEventListener('input', function() {
+        phoneInput.addEventListener('input', function () {
             this.value = this.value.replace(/\D/g, '').substring(0, 10);
         });
     }
@@ -206,7 +237,7 @@
     if (pincodeInput) {
         pincodeInput.setAttribute('maxlength', '6');
         pincodeInput.placeholder = "6 Digit Pincode";
-        pincodeInput.addEventListener('input', function() {
+        pincodeInput.addEventListener('input', function () {
             this.value = this.value.replace(/\D/g, '').substring(0, 6);
         });
     }
@@ -214,7 +245,7 @@
     const emailInput = document.getElementById('{{ form.email.id_for_label }}');
     const form = document.querySelector('form');
     if (form) {
-        form.addEventListener('submit', function(e) {
+        form.addEventListener('submit', function (e) {
             // Validate phone
             if (phoneInput && phoneInput.value.length !== 10) {
                 e.preventDefault();
@@ -229,6 +260,20 @@
                 pincodeInput.focus();
                 return;
             }
+            // Validate honours count
+            const honoursInput = document.getElementById('{{ form.honours.id_for_label }}');
+            if (honoursInput) {
+                const limit = parseInt('{{ MAX_HONOURS }}') || 3;
+                const hVal = honoursInput.value.trim();
+                const parts = hVal.split(',').map(p => p.trim()).filter(p => p.length > 0);
+                if (parts.length !== limit) {
+                    e.preventDefault();
+                    alert(`Please enter exactly ${limit} honours (separated by commas).`);
+                    honoursInput.focus();
+                    return;
+                }
+            }
+
             // Validate email
             if (emailInput) {
                 const emailVal = emailInput.value.trim();
@@ -251,6 +296,134 @@
                     }
                 }
             });
+        });
+    }
+
+    // Geolocation API logic
+    const btnGetLocation = document.getElementById('btn-get-location');
+    const locationInput = document.getElementById('{{ form.location.id_for_label }}');
+    const cityInput = document.getElementById('{{ form.city.id_for_label }}');
+    const stateSelect = document.getElementById('{{ form.state.id_for_label }}');
+    const pincodeInput = document.getElementById('{{ form.pincode.id_for_label }}');
+    const locationIcon = document.getElementById('location-icon');
+
+    if (btnGetLocation) {
+        btnGetLocation.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+
+            // Show spinner/loading style on icon
+            locationIcon.className = 'spinner-border spinner-border-sm text-danger';
+            btnGetLocation.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    // Call Nominatim OpenStreetMap Reverse Geocoding API
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data && data.address) {
+                                const addr = data.address;
+
+                                // 1. Set Location (Village / Suburb / Neighbourhood / Road)
+                                const locVal = addr.suburb || addr.neighbourhood || addr.village || addr.road || addr.county || '';
+                                if (locationInput) {
+                                    locationInput.value = locVal.toUpperCase();
+                                }
+
+                                // 2. Set City (City / Town / Municipality)
+                                const cityVal = addr.city || addr.town || addr.municipality || addr.state_district || '';
+                                if (cityInput) {
+                                    cityInput.value = cityVal.toUpperCase();
+                                }
+
+                                // 3. Set Pincode (Postcode)
+                                const pincodeVal = addr.postcode || '';
+                                if (pincodeInput && pincodeVal) {
+                                    // Remove any spaces or non-digits, take first 6 digits
+                                    pincodeInput.value = pincodeVal.replace(/\D/g, '').substring(0, 6);
+                                }
+
+                                // 4. Set State matching option
+                                const stateVal = (addr.state || '').trim().toLowerCase();
+                                if (stateSelect && stateVal) {
+                                    let matchedVal = '';
+                                    for (let option of stateSelect.options) {
+                                        const optText = option.text.trim().toLowerCase();
+                                        if (optText === stateVal || optText.includes(stateVal) || stateVal.includes(optText)) {
+                                            matchedVal = option.value;
+                                            break;
+                                        }
+                                    }
+                                    if (matchedVal) {
+                                        stateSelect.value = matchedVal;
+                                    }
+                                }
+                            } else {
+                                // Fallback if geocoding returns no address info
+                                if (locationInput) {
+                                    locationInput.value = `LAT: ${lat.toFixed(5)}, LNG: ${lon.toFixed(5)}`;
+                                }
+                            }
+                            // Restore icon and button state
+                            locationIcon.className = 'bi bi-geo-alt-fill';
+                            btnGetLocation.disabled = false;
+                        })
+                        .catch(err => {
+                            console.error('Error reverse geocoding:', err);
+                            // Fallback on request failure
+                            if (locationInput) {
+                                locationInput.value = `LAT: ${lat.toFixed(5)}, LNG: ${lon.toFixed(5)}`;
+                            }
+                            locationIcon.className = 'bi bi-geo-alt-fill';
+                            btnGetLocation.disabled = false;
+                        });
+                },
+                function (error) {
+                    let msg = 'Unable to retrieve location.';
+                    if (error.code === error.PERMISSION_DENIED) {
+                        msg = 'Location access was denied. Please allow location permissions in your browser.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        msg = 'Location position unavailable.';
+                    } else if (error.code === error.TIMEOUT) {
+                        msg = 'Location request timed out.';
+                    }
+                    alert(msg);
+                    locationIcon.className = 'bi bi-geo-alt-fill';
+                    btnGetLocation.disabled = false;
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+            );
+        });
+    }
+    // Real-time Honours Input Validation
+    const honoursInputField = document.getElementById('{{ form.honours.id_for_label }}');
+    const honoursWarningField = document.getElementById('honours-warning');
+
+    if (honoursInputField && honoursWarningField) {
+        honoursInputField.addEventListener('input', function () {
+            const limit = parseInt('{{ MAX_HONOURS }}') || 3;
+            const val = honoursInputField.value;
+
+            // Count commas
+            const commaCount = (val.match(/,/g) || []).length;
+
+            if (commaCount >= limit) {
+                honoursWarningField.textContent = `You have already entered ${limit} honours.`;
+                honoursWarningField.style.display = 'block';
+
+                // Strip the trailing comma if they just typed it to exceed the limit
+                if (val.endsWith(',')) {
+                    honoursInputField.value = val.slice(0, -1);
+                }
+            } else {
+                honoursWarningField.style.display = 'none';
+            }
         });
     }
 </script>

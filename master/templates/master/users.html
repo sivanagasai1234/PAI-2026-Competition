@@ -44,14 +44,13 @@
         </div>
     </div>
 
-    <!-- Search & Filters Panel -->
     <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
         <form method="GET" class="row g-3 align-items-center">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="input-group">
                     <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" name="search" class="form-control bg-light border-0"
-                        placeholder="Search by name, email, phone or user UUID..." value="{{ search }}">
+                        placeholder="Search by name, email, phone..." value="{{ search }}">
                 </div>
             </div>
 
@@ -83,6 +82,15 @@
                 </select>
             </div>
 
+            <div class="col-6 col-md-1">
+                <select name="per_page" class="form-select bg-light border-0" title="Records per page">
+                    <option value="10" {% if per_page_param == '10' %}selected{% endif %}>10</option>
+                    <option value="20" {% if per_page_param == '20' or not per_page_param %}selected{% endif %}>20</option>
+                    <option value="50" {% if per_page_param == '50' %}selected{% endif %}>50</option>
+                    <option value="All" {% if per_page_param == 'All' %}selected{% endif %}>All</option>
+                </select>
+            </div>
+
             <div class="col-6 col-md-2">
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-dark w-100 rounded-pill">Apply</button>
@@ -101,17 +109,18 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th scope="col">PID</th>
                             <th scope="col">Participant</th>
                             <th scope="col">Phone</th>
                             <th scope="col">Status</th>
                             <th scope="col">Media</th>
-                            <th scope="col">Last Active</th>
                             <th scope="col" class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for u in page_obj %}
                         <tr class="{% if u.is_deleted %}table-light opacity-75{% endif %}">
+                            <td class="small fw-bold text-dark">#{{ u.pid }}</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3"
@@ -121,6 +130,9 @@
                                     <div>
                                         <h6 class="mb-0 small fw-bold text-dark">{{ u.full_name }}</h6>
                                         <span class="text-muted small d-block">{{ u.email }}</span>
+                                        {% if u.honours %}
+                                        <span class="text-muted small d-block" style="font-size: 0.75rem; font-style: italic;">Honours: {{ u.honours }}</span>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </td>
@@ -144,13 +156,6 @@
                                 <span class="text-muted small">0 Images</span>
                                 {% endif %}
                             </td>
-                            <td class="small text-muted">
-                                {% if u.last_login %}
-                                {{ u.last_login|date:"Y-m-d H:i" }}
-                                {% else %}
-                                Never
-                                {% endif %}
-                            </td>
                             <td class="text-end">
                                 <div class="btn-group">
                                     <a href="{% url 'master:user_detail' u.userid %}"
@@ -162,7 +167,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7" class="text-center py-5">
+                            <td colspan="6" class="text-center py-5">
                                 <i class="bi bi-people text-muted fs-1 mb-3 d-block"></i>
                                 <span class="text-muted">No audition participants found matching your criteria.</span>
                             </td>
@@ -181,7 +186,7 @@
             {% if page_obj.has_previous %}
             <li class="page-item">
                 <a class="page-link rounded-start-pill text-dark"
-                    href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}">
+                    href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}&per_page={{ per_page_param }}">
                     Previous
                 </a>
             </li>
@@ -192,7 +197,7 @@
             <li class="page-item active"><span class="page-link bg-dark border-dark text-white">{{ num }}</span></li>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li class="page-item">
                 <a class="page-link text-dark"
-                    href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}">
+                    href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}&per_page={{ per_page_param }}">
                     {{ num }}
                 </a>
                 </li>
@@ -202,7 +207,7 @@
                 {% if page_obj.has_next %}
                 <li class="page-item">
                     <a class="page-link rounded-end-pill text-dark"
-                        href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}">
+                        href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date %}&date={{ date }}{% endif %}{% if activity %}&activity={{ activity }}{% endif %}&per_page={{ per_page_param }}">
                         Next
                     </a>
                 </li>

@@ -243,3 +243,27 @@ def verify_jwt_token(token: str):
         return payload.get('user_id')
     except Exception:
         return None
+
+
+def get_ist_now():
+    """
+    Returns the current date and time in Asia/Kolkata (IST).
+    """
+    from zoneinfo import ZoneInfo
+    from django.utils import timezone
+    ist_tz = ZoneInfo('Asia/Kolkata')
+    return timezone.now().astimezone(ist_tz)
+
+
+def convert_to_ist(dt):
+    """
+    Converts a datetime object to Asia/Kolkata (IST).
+    """
+    if not dt:
+        return None
+    from zoneinfo import ZoneInfo
+    from django.utils import timezone
+    ist_tz = ZoneInfo('Asia/Kolkata')
+    if timezone.is_naive(dt):
+        dt = timezone.make_aware(dt, timezone.utc)
+    return dt.astimezone(ist_tz)

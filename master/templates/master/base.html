@@ -85,6 +85,10 @@
                 margin-left: 0;
                 padding-top: 5rem;
             }
+            /* Force bootstrap-icons to match gold/orange unless styled by status/state utility classes */
+            i.bi:not(.text-danger):not(.text-success):not(.text-primary):not(.text-white):not(.text-info):not(.text-warning):not(.btn i):not(.badge i):not(.alert i) {
+                color: #d97706 !important;
+            }
         }
     </style>
     {% block extra_head %}{% endblock %}
